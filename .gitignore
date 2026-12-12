@@ -1,0 +1,5 @@
+# data dibuat oleh GitHub Actions dan diterbitkan ke Pages, tidak di-commit
+data/
+_site/
+__pycache__/
+*.tmp
