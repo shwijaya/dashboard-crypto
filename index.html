@@ -12,6 +12,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fbf8fc,#1a0f1f);--bg2:light-dark(#f1e9f4,#241629);--bg3:light-dark(#e4d8ea,#2f1e35);--ink:light-dark(#1f1424,#ffffff);--mute:light-dark(#66546f,#b9a9c7);--dusk:light-dark(#7a63a0,#8f7aa8);--rose:light-dark(#c2255c,#ff8fa3);--mint:light-dark(#0f7a55,#7ee0b5);--sun:light-dark(#a1620c,#ffd27a);--line:light-dark(#dccde3,#3d2a44);--onrose:light-dark(#fff,#1a0f1f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.05;margin:0}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
@@ -52,7 +53,7 @@ header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;paddin
 <header><div class="wrap">
   <div class="brand"><h1>Radar Kripto · BTC &amp; ETH</h1><span id="stamp">Belum ada data</span><div id="bf" class="bf" hidden><div class="bfin"><i id="bfbar"></i></div><span id="bft"></span></div></div>
   <div class="acts">
-    <button id="cd" class="cd num" type="button" hidden title="Buka pengaturan pembaruan otomatis"></button>
+    <button id="cd" class="cd num" type="button" title="Atur pembaruan otomatis"></button>
     <button id="upd" type="button">Update data</button>
     <button id="setb" class="nb" type="button" aria-expanded="false" aria-controls="setp">Pengaturan</button>
     <button id="helpb" class="nb" type="button" aria-expanded="false" aria-controls="helpp">Panduan</button>
@@ -1008,7 +1009,7 @@ function scheduleNext(){const m=+$('auto').value;if(!m){state.nextAt=0;tick();re
 function tick(){
   tickCandle();
   const m=+$('auto').value,cd=$('cd');
-  if(!m){cd.hidden=true;return}
+  if(!m){cd.hidden=false;cd.innerHTML='Update otomatis: <b>mati</b>';return}
   cd.hidden=false;
   if(state.busy){cd.innerHTML='Memperbarui…';return}
   if(!state.nextAt)scheduleNext();
@@ -1017,7 +1018,7 @@ function tick(){
   if(left<=0){if(!state.an&&!$('key').value&&$('src').value!=='binance'){state.nextAt=0;return}update(state.demo)}
 }
 setInterval(tick,1000);
-$('auto').value=LS.get('rkm-auto','0');$('alertOn').value=LS.get('rkm-alerton','15m');$('sound').checked=LS.get('rkm-sound','1')==='1';
+$('auto').value=LS.get('rkm-auto','5');$('alertOn').value=LS.get('rkm-alerton','15m');$('sound').checked=LS.get('rkm-sound','1')==='1';
 $('auto').addEventListener('change',()=>{LS.set('rkm-auto',$('auto').value);scheduleNext();showCredit()});
 $('cd').addEventListener('click',()=>{openPanel('setp');$('auto').focus()});
 $('setb').addEventListener('click',()=>togglePanel('setp'));
