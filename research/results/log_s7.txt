@@ -1,0 +1,19 @@
+[    10s] 5m RSI            IC tr -0.060 te -0.024 | buku atr11 uji n=2302 win=0.465 acak=0.453 p=0.09 exp=-16.6bp | tuning uji n=12 win=0.750 exp=98.5bp
+[    20s] 5m RSI-2 Connors  IC tr -0.031 te -0.007 | buku atr11 uji n=3885 win=0.455 acak=0.451 p=0.30 exp=-14.6bp | tuning uji n=16 win=0.688 exp=-14.8bp
+[    29s] 5m CMF            IC tr -0.040 te -0.025 | buku atr11 uji n=8001 win=0.441 acak=0.452 p=1.00 exp=-15.6bp | tuning uji n=7 win=0.571 exp=-2.5bp
+[   184s] 5m Ichimoku       IC tr -0.054 te -0.017 | buku atr11 uji n=2088 win=0.437 acak=0.451 p=0.93 exp=-14.9bp | tuning uji n=6 win=0.667 exp=60.3bp
+[   205s] 5m CCI            IC tr -0.053 te -0.023 | buku atr11 uji n=8082 win=0.447 acak=0.451 p=0.82 exp=-16.0bp | tuning uji n=12 win=0.833 exp=224.5bp
+[   213s] 5m ROC            IC tr -0.046 te -0.024 | buku atr11 uji n=10366 win=0.444 acak=0.452 p=0.99 exp=-15.6bp | tuning uji n=5 win=1.000 exp=295.4bp
+[   225s] 5m VWAP           IC tr -0.022 te -0.027 | buku atr11 uji n=4489 win=0.438 acak=0.452 p=0.98 exp=-15.9bp | tuning uji n=15 win=0.533 exp=50.3bp
+[   237s] 5m Supertrend     IC tr +0.000 te +0.004 | buku atr11 uji n=2712 win=0.445 acak=0.451 p=0.72 exp=-15.6bp | tuning uji n=26 win=0.692 exp=9.1bp
+[   250s] 5m ADX/DMI        IC tr -0.058 te -0.022 | buku atr11 uji n=1294 win=0.471 acak=0.451 p=0.10 exp=-14.6bp | tuning uji n=17 win=0.765 exp=156.1bp
+[   254s] 15m RSI            IC tr -0.055 te -0.031 | buku atr11 uji n=802 win=0.489 acak=0.467 p=0.10 exp=-14.0bp | tuning uji n=25 win=0.680 exp=54.2bp
+[   258s] 15m RSI-2 Connors  IC tr -0.056 te -0.034 | buku atr11 uji n=1225 win=0.464 acak=0.469 p=0.66 exp=-16.9bp | tuning uji n=11 win=0.364 exp=-125.1bp
+[   262s] 15m CMF            IC tr -0.026 te -0.019 | buku atr11 uji n=2864 win=0.456 acak=0.470 p=0.98 exp=-16.9bp | tuning uji n=10 win=0.800 exp=169.9bp
+[   287s] 15m Ichimoku       IC tr -0.029 te -0.017 | buku atr11 uji n=731 win=0.482 acak=0.471 p=0.26 exp=-15.6bp | tuning uji n=24 win=0.458 exp=-42.2bp
+[   294s] 15m CCI            IC tr -0.055 te -0.030 | buku atr11 uji n=2689 win=0.467 acak=0.470 p=0.67 exp=-17.2bp | tuning uji n=21 win=0.857 exp=20.9bp
+[   298s] 15m ROC            IC tr -0.060 te -0.028 | buku atr11 uji n=3538 win=0.469 acak=0.470 p=0.56 exp=-15.4bp | tuning uji n=51 win=0.627 exp=56.1bp
+[   302s] 15m VWAP           IC tr -0.026 te -0.029 | buku atr11 uji n=2416 win=0.468 acak=0.470 p=0.61 exp=-15.8bp | tuning uji n=41 win=0.732 exp=17.3bp
+[   307s] 15m Supertrend     IC tr +0.002 te +0.002 | buku atr11 uji n=781 win=0.480 acak=0.467 p=0.23 exp=-14.8bp | tuning uji n=29 win=0.690 exp=14.6bp
+[   312s] 15m ADX/DMI        IC tr -0.048 te -0.026 | buku atr11 uji n=489 win=0.440 acak=0.472 p=0.94 exp=-21.6bp | tuning uji n=20 win=0.700 exp=127.6bp
+selesai 312 detik

@@ -62,3 +62,16 @@ Satu proses optimasi 3.000 percobaan butuh sekitar 2,5 menit (15m) sampai 5 meni
 MACD −0,73, Tren +0,09, Bollinger −0,12; ambang 78,4; TP 1,14 ATR, SL 7,66 ATR, maksimal 17 candle.
 Data uji: 81 transaksi, win rate 77,8%, +0,17% per transaksi (biaya 0,02% per sisi), uji t 0,84,
 DSR 0,003. Sedang diuji ke depan dengan parameter beku mulai 13 Desember 2026.
+
+## Bab 7: indikator TradingView (s7)
+
+```
+cd research/code
+S7_TRIALS=400 S7_RAND=200 python s7_tv_indicators.py   # sekitar 5 menit, 2 CPU
+```
+
+`tv_ind.py` berisi sembilan indikator bawaan TradingView (RSI, RSI-2 Connors, CMF, Ichimoku, CCI, ROC,
+VWAP sesi, Supertrend, ADX/DMI) dan simulator dengan sinyal keluar bawaan. Keluaran: `results/s7.json`,
+`results/log_s7.txt`, `results/trials/s7_trials.json.gz`. Kontrol entri acak berfilter volatilitas
+(`results/s7_control.json`) dan Gambar 2 (`results/s7_tv_indicators.png`) dibuat di sesi analisis dari
+konfigurasi terbaik di `s7.json`.
