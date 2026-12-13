@@ -35,6 +35,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add research/data
+          git add -f research/data
           git commit -m "Data ETH 5m, 15m, 1h, 4h untuk riset [skip ci]"
           git push
