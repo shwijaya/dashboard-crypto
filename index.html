@@ -9,16 +9,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script>try{const t=localStorage.getItem('rkm-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbf8fc,#1a0f1f);--bg2:light-dark(#f1e9f4,#241629);--bg3:light-dark(#e4d8ea,#2f1e35);--ink:light-dark(#1f1424,#ffffff);--mute:light-dark(#66546f,#b9a9c7);--dusk:light-dark(#7a63a0,#8f7aa8);--rose:light-dark(#c2255c,#ff8fa3);--mint:light-dark(#0f7a55,#7ee0b5);--sun:light-dark(#a1620c,#ffd27a);--line:light-dark(#dccde3,#3d2a44);--onrose:light-dark(#fff,#1a0f1f)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f9,#0d1117);--card:light-dark(#ffffff,#161b22);--bg2:light-dark(#ffffff,#161b22);--bg3:light-dark(#eef1f5,#212833);--ink:light-dark(#0f172a,#e6edf3);--mute:light-dark(#5b6577,#8d98a8);--dusk:light-dark(#64748b,#7d8aa0);--acc:light-dark(#2f5bea,#6d8cff);--onacc:#ffffff;--rose:light-dark(#d1344b,#ff6b81);--mint:light-dark(#0e8a5a,#3ccf91);--sun:light-dark(#b26a00,#f2b84b);--line:light-dark(#e2e7ef,#2a3340);--onrose:#ffffff;--shadow:light-dark(0 1px 2px rgba(15,23,42,.05),0 1px 2px rgba(0,0,0,.4))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.05;margin:0}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;letter-spacing:-.01em;line-height:1.15;margin:0}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 18px;background:var(--bg3)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button[disabled]{opacity:.45;cursor:not-allowed}
 .buy{color:var(--mint)}.sell{color:var(--rose)}.hold{color:var(--sun)}.na{color:var(--mute)}
 .num{font-variant-numeric:tabular-nums}
@@ -32,11 +32,11 @@ button[disabled]{opacity:.45;cursor:not-allowed}
 header{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:10}
 header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding-block:10px}
 .brand{flex:1 1 260px;display:grid;gap:2px}
-.brand h1{font-size:22px;font-weight:500}
+.brand h1{font-size:20px;font-weight:600}
 #stamp{color:var(--mute);font-size:14px}
-.bf{display:grid;gap:3px;margin-top:2px}.bfin{height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;max-width:420px}.bfin i{display:block;height:100%;width:0;background:var(--rose);transition:width .4s}#bft{font-size:13px;color:var(--mute)}
+.bf{display:grid;gap:3px;margin-top:2px}.bfin{height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;max-width:420px}.bfin i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}#bft{font-size:13px;color:var(--mute)}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-#upd{background:var(--rose);color:var(--onrose);font-weight:600}
+#upd{background:var(--acc);color:var(--onacc);font-weight:600}
 #upd[disabled]{opacity:.6;cursor:wait}
 .acts .nb{background:var(--bg2);border:1px solid var(--line)}
 .acts .nb[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -45,7 +45,7 @@ header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;paddin
 .sw{display:inline-flex;align-items:center;gap:8px;background:none;padding:0 4px;font-size:14px;color:var(--mute)}
 .sw .tr{width:44px;height:26px;border-radius:13px;background:var(--bg3);position:relative;border:1px solid var(--line)}
 .sw .tr:after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:transform .2s}
-.sw[aria-checked=true] .tr{background:var(--dusk)}
+.sw[aria-checked=true] .tr{background:var(--acc)}
 .sw[aria-checked=true] .tr:after{transform:translateX(18px);background:#fff}
 @media(max-width:700px){header{position:static}.sw #themel{display:none}.acts{width:100%}.acts #upd{flex:1 1 auto}.acts .nb{padding:0 10px;font-size:14px}.cd{font-size:13px;padding:0 10px}}
 .fw{background:var(--sun);color:var(--bg);font-size:15px;font-weight:500}.fw .wrap{padding-block:12px}
@@ -77,8 +77,8 @@ legend{font-weight:600;padding:0 6px}
 fieldset label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 fieldset input[type=password],fieldset select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;color:var(--ink)}
 fieldset .chk{display:flex;align-items:center;gap:8px;min-height:36px;font-size:15px;color:var(--ink)}
-fieldset .chk input{width:20px;height:20px;accent-color:var(--rose)}
-fieldset input[type=range]{width:100%;accent-color:var(--rose);height:36px}
+fieldset .chk input{width:20px;height:20px;accent-color:var(--acc)}
+fieldset input[type=range]{width:100%;accent-color:var(--acc);height:36px}
 fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
 #credit{margin:0}
 </style>
@@ -114,7 +114,7 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
 </div></section>
 
 <style>
-.help h4{font-family:"Inter Tight";font-weight:500;font-size:20px;margin:26px 0 8px}
+.help h4{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:600;font-size:20px;margin:26px 0 8px}
 .help p,.help li{font-size:15px;max-width:80ch}
 .help ol,.help ul{padding-left:1.3em;margin:6px 0}
 .help li{margin:5px 0}
@@ -209,7 +209,7 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
 .toasts{position:fixed;top:84px;right:16px;z-index:30;display:grid;gap:10px;width:min(380px,calc(100% - 32px))}
 .toast{background:var(--bg);border:2px solid var(--line);border-left-width:8px;border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .toast.buy{border-left-color:var(--mint)}.toast.sell{border-left-color:var(--rose)}
-.toast b{display:block;font-size:18px;font-family:"Inter Tight";font-weight:600}
+.toast b{display:block;font-size:18px;font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:600}
 .toast p{margin:4px 0;font-size:14px;color:var(--mute)}
 .toast .lvls{font-size:14px;color:var(--ink);margin:6px 0}
 .toast .row{display:flex;gap:8px;margin-top:8px}
@@ -225,9 +225,14 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
 
 <style>
 .hero{padding-block:22px 26px}
-.hero h2{font-size:clamp(24px,3vw,36px)}
-.hero h2 .hl{display:block;line-height:1.25}
-.hero>p{color:var(--mute);margin:8px 0 16px}
+.hero h2{font-size:clamp(18px,2vw,22px);font-weight:500;display:grid;gap:10px;margin-top:2px}
+.hl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;line-height:1.3}
+.hl .tk{width:2.6em}
+.hl .tk{font-weight:700;letter-spacing:.02em}
+.pill{min-width:96px;text-align:center;font:600 12px/1 Inter,sans-serif;letter-spacing:.05em;padding:7px 11px;border-radius:999px;color:light-dark(#fff,#0d1117);white-space:nowrap}
+.pill.buy{background:var(--mint)}.pill.sell{background:var(--rose)}.pill.hold{background:var(--sun)}.pill.mix{background:var(--dusk)}
+@media(max-width:640px){.hl .tx{flex-basis:100%}}
+.hero>p{color:var(--mute);margin:14px 0 18px;font-size:15px}
 .verdict .sh{display:block;margin-top:6px;font-size:13px}.verdict .sh b{display:inline;font-size:13px}
 .verdict .chk{display:block;margin-top:4px;font-size:12px;color:var(--mute)}
 .cci{margin:0 0 8px;padding:8px 12px;border-radius:10px;border:1px dashed var(--line);font-size:13px;color:var(--mute)}
@@ -236,15 +241,17 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
 @media(max-width:1080px){.trio{grid-template-columns:repeat(2,minmax(0,1fr))}.fg{grid-column:1/-1}}
 @media(max-width:640px){.trio{grid-template-columns:minmax(0,1fr)}}
 .panels{display:contents}
-.pan{background:var(--bg2);border-radius:16px;padding:16px}
+.pan{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:14px;padding:18px}
 .pan .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .pan .nm{font-size:14px;color:var(--mute)}
-.pan .px{font-family:"Inter Tight";font-size:30px;font-weight:300}
-.verdict{margin:10px 0 8px;padding:10px 12px;border-radius:10px;background:var(--bg3);font-size:14px}
+.pan .px{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-size:30px;font-weight:600;letter-spacing:-.02em;margin:2px 0 8px}
+.verdict{margin:12px 0 8px;padding:12px 14px;border-radius:10px;background:var(--bg3);border-left:4px solid var(--dusk);font-size:14px}
+.verdict.buy{background:color-mix(in srgb,var(--mint) 9%,var(--card));border-left-color:var(--mint)}.verdict.sell{background:color-mix(in srgb,var(--rose) 9%,var(--card));border-left-color:var(--rose)}.verdict.hold{background:color-mix(in srgb,var(--sun) 9%,var(--card));border-left-color:var(--sun)}
+.verdict.buy,.verdict.sell,.verdict.hold{color:var(--ink)}
 .verdict b{display:block;font-size:16px}
 .verdict small{display:block;margin-top:4px;color:var(--mute)}
 .tfr{display:grid;grid-template-columns:4.4em minmax(0,1fr) 7.6em;gap:10px;align-items:center;width:100%;min-height:40px;padding:4px 8px;border-radius:8px;background:none;text-align:left;font-size:14px}
-.tfr[aria-pressed=true]{background:var(--bg3);outline:1px solid var(--dusk)}
+.tfr[aria-pressed=true]{background:var(--bg3);outline:1px solid var(--acc)}
 .tfr .tf{color:var(--mute);font-weight:500}
 .tfr .sg{font-weight:600;text-align:right}
 .tfr .nas{grid-column:2/-1;font-size:13px;color:var(--mute);text-align:right}
@@ -253,7 +260,7 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
 .meter b{position:absolute;top:-3px;width:4px;height:12px;border-radius:2px;background:var(--ink)}
 .meter:before,.meter:after{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--dusk)}
 .meter:before{left:var(--lo,35%)}.meter:after{left:var(--hi,65%)}
-.fg{background:var(--bg2);border-radius:16px;padding:16px}
+.fg{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:14px;padding:18px}
 .fg h3{font-size:14px;font-weight:500;color:var(--mute);font-family:Inter,sans-serif}
 #fgsvg{width:100%;max-width:240px;height:auto;display:block;margin:4px auto 0}
 #fglabel{font-size:14px;color:var(--mute);text-align:center;margin-top:4px}
@@ -280,18 +287,18 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
 </section>
 
 <style>
-.detail{border-top:1px solid var(--line);padding-block:24px;scroll-margin-top:136px}
+.detail{background:linear-gradient(var(--line),var(--line)) 20px 0/calc(100% - 40px) 1px no-repeat;padding-block:24px;scroll-margin-top:136px}
 .dtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,360px);gap:14px 24px;align-items:start;margin-bottom:14px}
 @media(max-width:760px){.dtop{grid-template-columns:minmax(0,1fr)}}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .seg button{min-height:40px;padding:0 14px;font-size:15px}
-.seg button[aria-pressed=true]{background:var(--rose);color:var(--onrose);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card);font-weight:600}
 .dhead{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;margin-top:6px}
 .dhead h2{font-size:clamp(28px,3.6vw,42px)}
 #dsig{font-size:20px;font-weight:600}
 #dmeta{color:var(--mute);font-size:14px;flex-basis:100%}
 #ccd{font-weight:600;color:var(--ink)}
-.reco{background:var(--bg2);border:2px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px}
+.reco{background:var(--card);box-shadow:var(--shadow);border:1px solid var(--line);border-top-width:4px;border-radius:14px;padding:14px 16px;font-size:15px}
 .reco.buy{border-color:var(--mint)}.reco.sell{border-color:var(--rose)}.reco.hold{border-color:var(--sun)}
 .reco .rh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
 .reco b.t{font-size:16px}
@@ -299,7 +306,7 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
 .reco div{display:flex;justify-content:space-between;gap:14px;padding:3px 0}
 .reco div span{color:var(--mute)}
 .reco div b{font-size:17px}
-.chartbox{background:var(--bg2);border-radius:18px;padding:14px 10px 8px}
+.chartbox{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:14px;padding:14px 10px 8px}
 #chart{width:100%;height:380px;display:block}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);padding:4px 10px}
 .legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
@@ -337,7 +344,7 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
 .comp .bar i{display:block;height:100%;border-radius:4px}
 .comp .v{text-align:right;font-size:14px}
 .comp .ex{grid-column:1/-1;font-size:14px;color:var(--mute)}
-.plan{background:var(--bg2);border-radius:18px;padding:20px}
+.plan{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:14px;padding:20px}
 .plan p{margin:0 0 12px;color:var(--mute);font-size:15px}
 .lv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
 .lv span:first-child{color:var(--mute)}
@@ -358,12 +365,12 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
 .bt{padding-block:36px 12px}
 .bt h3{font-size:24px;margin-bottom:6px}
 .bt>p{color:var(--mute);margin:0 0 16px}
-.bt h4{font-family:"Inter Tight";font-weight:500;font-size:18px;margin:26px 0 8px}
+.bt h4{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:600;font-size:18px;margin:26px 0 8px}
 .prob{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}
 @media(max-width:700px){.prob{grid-template-columns:minmax(0,1fr)}}
-.pc{background:var(--bg2);border-radius:14px;padding:16px}
+.pc{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:14px;padding:16px}
 .pc .k{font-size:14px;color:var(--mute)}
-.pc .big{font-family:"Inter Tight";font-weight:300;font-size:40px;line-height:1.1}
+.pc .big{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:600;font-size:40px;line-height:1.1}
 .pc .s{font-size:13px;color:var(--mute)}
 table{width:100%;min-width:640px;border-collapse:collapse;font-size:15px}
 th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line)}
@@ -787,7 +794,7 @@ function renderFG(){
   let g=[[0,.32,'#e8566f'],[.32,.72,'#e0a53a'],[.72,1,'#2fb383']].map(([a,b,c])=>arc(a+.004,b-.004,c)).join('');
   const f=state.fg;
   if(f&&!isNaN(f.v)){const a=Math.PI*(1-f.v/100),x=150+98*Math.cos(a),y=150-98*Math.sin(a);
-    g+=`<line x1="150" y1="150" x2="${x}" y2="${y}" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round"/><circle cx="150" cy="150" r="8" style="fill:var(--ink)"/><text x="150" y="118" text-anchor="middle" font-family="Inter Tight" font-weight="300" font-size="48" style="fill:var(--ink)">${f.v}</text>`;
+    g+=`<line x1="150" y1="150" x2="${x}" y2="${y}" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round"/><circle cx="150" cy="150" r="8" style="fill:var(--ink)"/><text x="150" y="118" text-anchor="middle" font-family="Inter Tight, Inter, system-ui, sans-serif" font-weight="300" font-size="48" style="fill:var(--ink)">${f.v}</text>`;
     $('fglabel').textContent=fgName(f.v)+' · '+f.src+', '+fmtT(f.at);
   }
   const h=state.fg&&state.fg.hist?state.fg.hist:fgHistory();
@@ -823,8 +830,8 @@ function cciLine(a,cs){
   const lst=cs.last?` Sinyal terakhir ${esc(fmtHM(cs.last.at))}, selesai lewat ${cs.last.exit==='TP'?'target':cs.last.exit==='SL'?'stop loss':'batas waktu'}.`:` Tidak ada sinyal dalam ${Math.round(cs.days)} hari terakhir.`;
   return `<div class="cci"><b>CCI 5 menit (riset):</b> belum ada sinyal. CCI ${isNaN(cs.cci)?'-':Math.round(cs.cci)}, pemicu naik melewati ${Math.round(CCI.th)}. Volatilitas ${pct(cs.vol,2)}, syarat minimal ${pct(CCI.gate,2)}.${lst}${note}</div>`}
 function renderPanels(){
-  const vs=[];
-  $('panels').innerHTML=ASSETS.map((a,ai)=>{const S=scoresOf(a.sym),M=summary(a),C=M.C,L=state.an[a.sym].live;vs.push([a.code,M.t]);const fn=fgNote(C);
+  const vs=[],hs=[];
+  $('panels').innerHTML=ASSETS.map((a,ai)=>{const S=scoresOf(a.sym),M=summary(a),C=M.C,L=state.an[a.sym].live;vs.push([a.code,M.t]);hs.push([a.code,M]);const fn=fgNote(C);
     const shl=M.sh.length?`<span class="sh">${M.sh.map(x=>`<b class="${SIGCLS[x.s]}">${SIGTXT[x.s]}</b> ${esc(x.name)}${x.since?' sejak '+esc(fmtHM(x.since.t)):''}`).join(' · ')}</span>`:'';
     const X5=state.an[a.sym]['5m']||state.an[a.sym]['15m'],ref=X5&&X5.S?X5.S.t[X5.S.n-1]+X5.S.ms:null;
     return `<div class="pan"><div class="top"><span class="nm">${a.code} · ${a.name}</span><span class="${L.ch>=0?'buy':'sell'} num">${L.ch==null?'':spct(L.ch)+' 24j'}</span></div>
@@ -832,11 +839,11 @@ function renderPanels(){
       ${TFS.map((tf,ti)=>{const sc=S[tf.id],lbl=tf.name.replace('menit','mnt');
         if(sc==null){const why=state.missing[a.sym+tf.id]||'Data belum cukup';return `<button type="button" class="tfr" disabled><span class="tf">${lbl}</span><span class="nas">${esc(why)}</span></button>`}
         const s=sigOf(sc,cfg);return `<button type="button" class="tfr" data-a="${ai}" data-t="${ti}" aria-pressed="${ai===state.a&&ti===state.t}"><span class="tf">${lbl}</span><span class="meter" style="--lo:${cfg.lo}%;--hi:${cfg.hi}%"><b style="left:calc(${sc}% - 2px)"></b></span><span class="sg ${SIGCLS[s]}">${SIGTXT[s]} <span class="num">${Math.round(sc)}</span></span></button>`}).join('')}
-      <div class="verdict"><b class="${SIGCLS[M.s]}">${esc(M.t)}</b>${esc(C.d)} <span class="num">(skor arah ${C.bias??'-'}, skor waktu masuk ${C.trig??'-'})</span>${shl}${fn?`<small>${esc(fn)}</small>`:''}<span class="chk">${ref?'Dihitung dari candle yang tutup '+esc(fmtHM(ref))+' · ':''}diperbarui ${esc(fmtHM(state.at||Date.now()))}</span></div>
+      <div class="verdict ${SIGCLS[M.s]}"><b class="${SIGCLS[M.s]}">${esc(M.t)}</b>${esc(C.d)} <span class="num">(skor arah ${C.bias??'-'}, skor waktu masuk ${C.trig??'-'})</span>${shl}${fn?`<small>${esc(fn)}</small>`:''}<span class="chk">${ref?'Dihitung dari candle yang tutup '+esc(fmtHM(ref))+' · ':''}diperbarui ${esc(fmtHM(state.at||Date.now()))}</span></div>
       ${cciLine(a,M.cs)}
     </div>`}).join('');
   const ln=vs.map(([c,t])=>`${c}: ${t.charAt(0).toLowerCase()+t.slice(1)}`),hl=ln.join(' · ');
-  $('headline').innerHTML=ln.map(x=>`<span class="hl">${esc(x)}</span>`).join('');if(!document.hidden||!document.title.startsWith('(!)'))document.title=hl+' · Radar Kripto';
+  $('headline').innerHTML=hs.map(([c,M])=>{const mix=/^Sinyal campuran/.test(M.t),lab=mix?'CAMPURAN':M.s==='BUY'?'BELI':M.s==='SELL'?'JUAL':'TUNGGU';return `<span class="hl"><span class="tk">${c}</span><span class="pill ${mix?'mix':SIGCLS[M.s]}">${lab}</span><span class="tx">${esc(M.t.replace(/^Sinyal campuran: /,'Campuran: '))}</span></span>`}).join('');if(!document.hidden||!document.title.startsWith('(!)'))document.title=hl+' · Radar Kripto';
   $('subline').textContent=(state.demo?'Ini DATA CONTOH, bukan harga sungguhan. ':'')+'Pakai grafik 1 hari dan 4 jam untuk melihat arah harga, lalu grafik 1 jam dan 15 menit untuk memilih waktu masuk. Dua garis tipis di tiap baris adalah batas jual (kiri) dan batas beli (kanan). Klik satu baris untuk melihat rinciannya.';
 }
 function renderSeg(){
