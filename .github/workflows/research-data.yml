@@ -1,0 +1,40 @@
+name: Salin data ETH untuk riset
+
+on:
+  push:
+    branches: [research-data]
+    paths: [".github/workflows/research-data.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unduh CSV ETH dari situs
+        run: |
+          set -e
+          BASE=https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data
+          curl -sfL "$BASE/manifest.json" -o manifest.json
+          python3 - "$BASE" <<'PY'
+          import json,os,sys,urllib.request
+          base=sys.argv[1];man=json.load(open('manifest.json'))
+          n=0
+          for iv in ['5m','15m','1h','4h']:
+              for m,_,_ in man['symbols']['ETHUSDT'][iv]['months']:
+                  p=f'research/data/ETHUSDT/{iv}/{m}.csv.gz';os.makedirs(os.path.dirname(p),exist_ok=True)
+                  urllib.request.urlretrieve(f'{base}/ETHUSDT/{iv}/{m}.csv.gz',p);n+=1
+          print('file:',n)
+          PY
+          mv manifest.json research/data/manifest.json
+          du -sh research/data
+      - name: Commit ke branch research-data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/data
+          git commit -m "Data ETH 5m, 15m, 1h, 4h untuk riset [skip ci]"
+          git push
