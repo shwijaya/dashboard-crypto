@@ -53,3 +53,9 @@ Di Excel atau LibreOffice, ekstrak dulu file `.csv.gz` (misalnya dengan 7-Zip), 
 ## Jadwal
 
 Workflow `.github/workflows/update-data.yml` berjalan setiap jam pada menit ke-17 (UTC), setiap ada push ke `main`, dan bisa dijalankan manual dari tab Actions.
+
+## Login
+
+Dashboard menampilkan layar login sebelum memuat data. Akun disimpan di `window.RK_USERS` (bagian `<head>` di `index.html`) sebagai salt dan hash PBKDF2-SHA256, bukan password. Tambah akun dengan `python scripts/make_login.py nama@contoh.com`, lalu tempel barisnya ke `RK_USERS`.
+
+Catatan: ini gerbang di sisi browser. Kode halaman dan file CSV di `data/` tetap publik di GitHub Pages, jadi login ini mencegah orang awam membuka dashboard, bukan pengamanan data.

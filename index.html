@@ -7,7 +7,11 @@
 <meta name="claude:search" content="Dashboard analisis kripto untuk BTC dan ETH pada lima timeframe: 5 menit, 15 menit, 1 jam, 4 jam dan 1 hari, dengan data dari FreeCryptoAPI. Pengguna memasukkan API key, menekan Update, lalu melihat matriks skor per timeframe, keselarasan antar-timeframe, sinyal beli, tahan atau jual, rencana entri dan stop loss, Fear and Greed Index, serta hit rate backtest. Ada tombol tema terang dan gelap.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<script>try{const t=localStorage.getItem('rkm-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{const t=localStorage.getItem('rkm-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+/* Login: daftar akun berupa hash PBKDF2-SHA256 dari "email\npassword". Tambah akun lewat scripts/make_login.py. */
+window.RK_USERS=[{s:'f3ea7c74b8f7f3e0c5470d38aec4db3c',h:'67b933f569f46ccb84e56ddd80f105705d2cf92dee3f7bc11c4d43488fe0d1e6',i:210000}];
+window.rkSession=function(){try{const v=JSON.parse(sessionStorage.getItem('rk-auth')||localStorage.getItem('rk-auth')||'null');return v&&v.exp>Date.now()&&RK_USERS.some(u=>u.h.slice(0,24)===v.tag)?v:null}catch(e){return null}};
+if(!rkSession())document.documentElement.classList.add('locked');</script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f6f9,#0d1117);--card:light-dark(#ffffff,#161b22);--bg2:light-dark(#ffffff,#161b22);--bg3:light-dark(#eef1f5,#212833);--ink:light-dark(#0f172a,#e6edf3);--mute:light-dark(#5b6577,#8d98a8);--dusk:light-dark(#64748b,#7d8aa0);--acc:light-dark(#2f5bea,#6d8cff);--onacc:#ffffff;--rose:light-dark(#d1344b,#ff6b81);--mint:light-dark(#0e8a5a,#3ccf91);--sun:light-dark(#b26a00,#f2b84b);--line:light-dark(#e2e7ef,#2a3340);--onrose:#ffffff;--shadow:light-dark(0 1px 2px rgba(15,23,42,.05),0 1px 2px rgba(0,0,0,.4))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -23,10 +27,42 @@ button[disabled]{opacity:.45;cursor:not-allowed}
 .buy{color:var(--mint)}.sell{color:var(--rose)}.hold{color:var(--sun)}.na{color:var(--mute)}
 .num{font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}
+.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.locked body>*:not(#login){display:none!important}
+#login{display:none}html.locked #login{display:grid}
+#login{min-height:100vh;place-items:center;padding:24px;background:var(--bg)}
+.lcard{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 30px rgba(15,23,42,.08);border-radius:16px;padding:32px 28px}
+.lbadge{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 12%,var(--card));color:var(--acc);margin:0 auto 14px}
+.lbadge .ico{width:28px;height:28px}
+.lcard h1{text-align:center;font-size:22px}.lcard>p{text-align:center;color:var(--mute);margin:6px 0 22px;font-size:14px}
+.lf{display:grid;gap:6px;margin-bottom:14px}.lf label{font-size:14px;font-weight:500}
+.lin{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--mute)}
+.lin:focus-within{outline:2px solid var(--acc);outline-offset:1px}
+.lin input{flex:1;border:0;background:none;min-height:44px;outline:none;color:var(--ink)}
+.lin button{min-height:36px;padding:0 6px;background:none;color:var(--mute)}
+.lrem{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin:4px 0 18px}.lrem input{width:18px;height:18px;accent-color:var(--acc)}
+#lgo{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--acc);color:var(--onacc);font-weight:600}
+#lerr{color:var(--rose);font-size:14px;min-height:20px;margin:10px 0 0;text-align:center}
+#logout{display:inline-flex;align-items:center;gap:6px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<main id="login" aria-labelledby="ltitle">
+  <form class="lcard" id="lform" novalidate>
+    <div class="lbadge" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+    <h1 id="ltitle">Masuk ke Radar Kripto</h1>
+    <p>Gunakan email dan password akun Anda.</p>
+    <div class="lf"><label for="lemail">Email</label>
+      <div class="lin"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><input id="lemail" type="email" autocomplete="username" placeholder="nama@contoh.com" required></div></div>
+    <div class="lf"><label for="lpass">Password</label>
+      <div class="lin"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><input id="lpass" type="password" autocomplete="current-password" required>
+        <button type="button" id="lshow" aria-label="Tampilkan password" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+    <label class="lrem"><input type="checkbox" id="lrem"> Ingat saya di perangkat ini selama 30 hari</label>
+    <button type="submit" id="lgo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>Masuk</button>
+    <p id="lerr" role="alert"></p>
+  </form>
+</main>
 
 <style>
 header{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:10}
@@ -58,6 +94,7 @@ header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;paddin
     <button id="setb" class="nb" type="button" aria-expanded="false" aria-controls="setp">Pengaturan</button>
     <button id="helpb" class="nb" type="button" aria-expanded="false" aria-controls="helpp">Panduan</button>
     <button id="logb" class="nb" type="button" aria-expanded="false" aria-controls="logp">Log <span id="logn" class="num"></span></button>
+    <button type="button" class="nb" id="logout" title="Keluar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>Keluar</span></button>
     <button id="theme" class="sw" type="button" role="switch" aria-checked="true" aria-label="Tema gelap"><span class="tr" aria-hidden="true"></span><span id="themel">Gelap</span></button>
   </div>
 </div></header>
@@ -129,9 +166,10 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
   <div class="ph"><h3>Panduan</h3><button id="helpclose" type="button">Tutup</button></div>
   <nav class="hnav"><a href="#h-mulai">Mulai</a><a href="#h-ringkas">Ringkasan</a><a href="#h-grafik">Grafik</a><a href="#h-aksi">Rencana dan alasan</a><a href="#h-hit">Hit rate</a><a href="#h-cci">CCI riset</a><a href="#h-alert">Alert</a><a href="#h-hitung">Cara menghitung</a><a href="#h-ingat">Yang perlu diingat</a></nav>
 
-  <h4 id="h-mulai">Mulai dalam 5 langkah</h4>
+  <h4 id="h-mulai">Mulai dalam 6 langkah</h4>
   <ol>
     <li>Buka <b>shwijaya.github.io/dashboard-crypto</b> di browser desktop (Chrome, Edge, Firefox, atau Safari). Kalau tampilan terasa lama, muat ulang dengan Ctrl+Shift+R.</li>
+    <li>Masuk dengan email dan password akun Anda. Centang <b>Ingat saya</b> supaya tidak perlu login lagi selama 30 hari di perangkat itu. Tanpa centang, sesi berakhir saat tab ditutup atau setelah 12 jam. Tombol <b>Keluar</b> ada di kanan atas.</li>
     <li>Sumber data bawaan adalah <b>Server CSV + Binance</b>. GitHub menyimpan riwayat harga sejak 2017 dalam file CSV dan memperbaruinya tiap jam. Dashboard membaca file itu, lalu menambal candle terbaru langsung dari Binance. Tidak perlu API key. Kalau ingin memakai FreeCryptoAPI, buka <b>Pengaturan</b>, pilih sumber Otomatis atau FreeCryptoAPI, lalu tempel API key Anda.</li>
     <li>Data terbaru tampil dalam beberapa detik. Setelah itu dashboard memuat riwayat sejak Agustus 2017 di belakang layar. Progress-nya tampil di bawah judul. Riwayat ini disimpan di browser, jadi saat dibuka lagi dashboard hanya mengambil candle baru.</li>
     <li>Atur <b>Perbarui otomatis</b>. Hitung mundur di bagian atas menunjukkan kapan candle berikutnya tutup dan data diambil lagi.</li>
@@ -1092,7 +1130,6 @@ function tick(){
   cd.innerHTML=`Update berikutnya <b>${fmtLeft(left)}</b>`;
   if(left<=0){if(!state.an&&!$('key').value&&$('src').value!=='binance'){state.nextAt=0;return}update(state.demo)}
 }
-setInterval(tick,1000);
 $('auto').value=LS.get('rkm-auto','5');$('alertOn').value=LS.get('rkm-alerton','15m');$('sound').checked=LS.get('rkm-sound','1')==='1';
 $('auto').addEventListener('change',()=>{LS.set('rkm-auto',$('auto').value);scheduleNext();showCredit()});
 $('cd').addEventListener('click',()=>{openPanel('setp');$('auto').focus()});
@@ -1112,7 +1149,26 @@ const syncCfg=()=>{$('hi').value=cfg.hi;$('lo').value=cfg.lo;$('hiv').textConten
 syncCfg();
 ['hi','lo'].forEach(id=>$(id).addEventListener('input',e=>{cfg[id]=+e.target.value;syncCfg();LS.set('rkm-cfg',JSON.stringify(cfg));if(state.an){renderPanels();renderDetail()}}));
 renderFG();renderSeg();
+let started=false;
+function startApp(){if(started)return;started=true;setInterval(tick,1000);
 if($('key').value||$('src').value!=='fca')update(false);else{state.autoSet=true;openPanel('setp');$('stamp').innerHTML='Isi sumber data di Pengaturan, lalu tekan Update. Bisa juga <button type="button" id="demo" style="min-height:32px;margin-left:8px">coba dengan data contoh</button>',$('demo').onclick=()=>update(true);}
+}
+/* ---------- login ---------- */
+async function pbkdf2(text,saltHex,it){const enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(text),'PBKDF2',false,['deriveBits']);
+  const salt=new Uint8Array(saltHex.match(/../g).map(h=>parseInt(h,16)));const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},key,256);
+  return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+let fails=0;
+$('lshow').addEventListener('click',()=>{const p=$('lpass'),on=p.type==='password';p.type=on?'text':'password';$('lshow').setAttribute('aria-pressed',on);$('lshow').setAttribute('aria-label',on?'Sembunyikan password':'Tampilkan password')});
+$('lform').addEventListener('submit',async e=>{e.preventDefault();const em=$('lemail').value.trim().toLowerCase(),pw=$('lpass').value,btn=$('lgo');
+  if(!em||!pw){$('lerr').textContent='Isi email dan password.';return}
+  btn.disabled=true;$('lerr').textContent='Memeriksa…';
+  let ok=null;try{for(const u of RK_USERS){if(await pbkdf2(em+'\n'+pw,u.s,u.i)===u.h){ok=u;break}}}catch(err){$('lerr').textContent='Browser ini tidak mendukung pemeriksaan password (butuh HTTPS).';btn.disabled=false;return}
+  if(!ok){fails++;$('lerr').textContent='Email atau password salah.';$('lpass').value='';setTimeout(()=>{btn.disabled=false;$('lpass').focus()},Math.min(8000,600*2**fails));return}
+  fails=0;const rem=$('lrem').checked,v=JSON.stringify({tag:ok.h.slice(0,24),exp:Date.now()+(rem?30*864e5:12*36e5)});
+  try{(rem?localStorage:sessionStorage).setItem('rk-auth',v)}catch(err){}
+  $('lpass').value='';btn.disabled=false;$('lerr').textContent='';document.documentElement.classList.remove('locked');startApp()});
+$('logout').addEventListener('click',()=>{try{sessionStorage.removeItem('rk-auth');localStorage.removeItem('rk-auth')}catch(e){}location.reload()});
+if(rkSession())startApp();else setTimeout(()=>$('lemail').focus(),50);
 }
 </script>
 </body>
