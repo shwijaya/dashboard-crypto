@@ -225,7 +225,8 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
 
 <style>
 .hero{padding-block:22px 26px}
-.hero h2{font-size:clamp(26px,3.4vw,40px)}
+.hero h2{font-size:clamp(24px,3vw,36px)}
+.hero h2 .hl{display:block;line-height:1.25}
 .hero>p{color:var(--mute);margin:8px 0 16px}
 .verdict .sh{display:block;margin-top:6px;font-size:13px}.verdict .sh b{display:inline;font-size:13px}
 .verdict .chk{display:block;margin-top:4px;font-size:12px;color:var(--mute)}
@@ -239,7 +240,7 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
 .pan .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .pan .nm{font-size:14px;color:var(--mute)}
 .pan .px{font-family:"Inter Tight";font-size:30px;font-weight:300}
-.verdict{margin:8px 0 10px;padding:10px 12px;border-radius:10px;background:var(--bg3);font-size:14px}
+.verdict{margin:10px 0 8px;padding:10px 12px;border-radius:10px;background:var(--bg3);font-size:14px}
 .verdict b{display:block;font-size:16px}
 .verdict small{display:block;margin-top:4px;color:var(--mute)}
 .tfr{display:grid;grid-template-columns:4.4em minmax(0,1fr) 7.6em;gap:10px;align-items:center;width:100%;min-height:40px;padding:4px 8px;border-radius:8px;background:none;text-align:left;font-size:14px}
@@ -828,14 +829,14 @@ function renderPanels(){
     const X5=state.an[a.sym]['5m']||state.an[a.sym]['15m'],ref=X5&&X5.S?X5.S.t[X5.S.n-1]+X5.S.ms:null;
     return `<div class="pan"><div class="top"><span class="nm">${a.code} · ${a.name}</span><span class="${L.ch>=0?'buy':'sell'} num">${L.ch==null?'':spct(L.ch)+' 24j'}</span></div>
       <div class="px num">${fmtP(L.p)}</div>
-      <div class="verdict"><b class="${SIGCLS[M.s]}">${esc(M.t)}</b>${esc(C.d)} <span class="num">(skor arah ${C.bias??'-'}, skor waktu masuk ${C.trig??'-'})</span>${shl}${fn?`<small>${esc(fn)}</small>`:''}<span class="chk">${ref?'Dihitung dari candle yang tutup '+esc(fmtHM(ref))+' · ':''}diperbarui ${esc(fmtHM(state.at||Date.now()))}</span></div>
-      ${cciLine(a,M.cs)}
       ${TFS.map((tf,ti)=>{const sc=S[tf.id],lbl=tf.name.replace('menit','mnt');
         if(sc==null){const why=state.missing[a.sym+tf.id]||'Data belum cukup';return `<button type="button" class="tfr" disabled><span class="tf">${lbl}</span><span class="nas">${esc(why)}</span></button>`}
         const s=sigOf(sc,cfg);return `<button type="button" class="tfr" data-a="${ai}" data-t="${ti}" aria-pressed="${ai===state.a&&ti===state.t}"><span class="tf">${lbl}</span><span class="meter" style="--lo:${cfg.lo}%;--hi:${cfg.hi}%"><b style="left:calc(${sc}% - 2px)"></b></span><span class="sg ${SIGCLS[s]}">${SIGTXT[s]} <span class="num">${Math.round(sc)}</span></span></button>`}).join('')}
+      <div class="verdict"><b class="${SIGCLS[M.s]}">${esc(M.t)}</b>${esc(C.d)} <span class="num">(skor arah ${C.bias??'-'}, skor waktu masuk ${C.trig??'-'})</span>${shl}${fn?`<small>${esc(fn)}</small>`:''}<span class="chk">${ref?'Dihitung dari candle yang tutup '+esc(fmtHM(ref))+' · ':''}diperbarui ${esc(fmtHM(state.at||Date.now()))}</span></div>
+      ${cciLine(a,M.cs)}
     </div>`}).join('');
-  const hl=vs.map(([c,t])=>`${c}: ${t.charAt(0).toLowerCase()+t.slice(1)}`).join(' · ');
-  $('headline').textContent=hl;if(!document.hidden||!document.title.startsWith('(!)'))document.title=hl+' · Radar Kripto';
+  const ln=vs.map(([c,t])=>`${c}: ${t.charAt(0).toLowerCase()+t.slice(1)}`),hl=ln.join(' · ');
+  $('headline').innerHTML=ln.map(x=>`<span class="hl">${esc(x)}</span>`).join('');if(!document.hidden||!document.title.startsWith('(!)'))document.title=hl+' · Radar Kripto';
   $('subline').textContent=(state.demo?'Ini DATA CONTOH, bukan harga sungguhan. ':'')+'Pakai grafik 1 hari dan 4 jam untuk melihat arah harga, lalu grafik 1 jam dan 15 menit untuk memilih waktu masuk. Dua garis tipis di tiap baris adalah batas jual (kiri) dan batas beli (kanan). Klik satu baris untuk melihat rinciannya.';
 }
 function renderSeg(){
@@ -868,8 +869,8 @@ function renderDetail(){
   $('dmeta').innerHTML=esc('Candle terakhir tutup '+fmtT(X.k[R.i].ct+1000)+(state.src[a.sym+tf.id]?' · sumber '+state.src[a.sym+tf.id]:''))+' · candle berikutnya tutup dalam <span id="ccd" class="num"></span>';tickCandle();
   $('comps').innerHTML=Object.keys(W).map(key=>{const v=R.comp[key],col=v>=60?'var(--mint)':v<=40?'var(--rose)':'var(--sun)';
     return `<div class="comp"><span class="nm">${LBL[key]} <small style="color:var(--mute)">${W[key]*100}%</small></span><span class="bar"><i style="width:${v}%;background:${col}"></i></span><span class="v num">${Math.round(v)}</span><span class="ex">${esc(explain(key,R,tf))}</span></div>`}).join('');
-  const A=x.atr,c=x.c,C=confluence(scoresOf(a.sym),cfg);
-  const ctx=`<p>Keselarasan ${a.code}: <b class="${SIGCLS[C.s]}">${esc(C.t.toLowerCase())}</b>. `+(s==='BUY'&&C.bias!=null&&C.bias<=45?'Sinyal beli di grafik ini berlawanan dengan arah besar, jadi risikonya lebih tinggi.':s==='SELL'&&C.bias!=null&&C.bias>=55?'Sinyal jual di grafik ini berlawanan dengan arah besar. Bisa jadi harga hanya turun sebentar.':'')+'</p>';
+  const A=x.atr,c=x.c,M=summary(a),C=M.C;
+  const ctx=`<p>Kesimpulan ${a.code} dari semua timeframe: <b class="${SIGCLS[M.s]}">${esc(M.t.charAt(0).toLowerCase()+M.t.slice(1))}</b>. `+(s==='BUY'&&C.bias!=null&&C.bias<=45?'Sinyal beli di grafik ini berlawanan dengan arah besar, jadi risikonya lebih tinggi.':s==='SELL'&&C.bias!=null&&C.bias>=55?'Sinyal jual di grafik ini berlawanan dengan arah besar. Bisa jadi harga hanya turun sebentar.':'')+'</p>';
   let P;
   if(s==='BUY')P=`<p>Grafik ${tf.name} mendukung untuk masuk. Pasang stop loss sebelum membeli, lalu ambil untung sedikit demi sedikit.</p>
     <div class="lv"><span>Rentang harga beli</span><b class="num">${fmtP(c-.3*A)} sampai ${fmtP(c)}</b></div>
