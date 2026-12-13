@@ -1,0 +1,4 @@
+15m win80 fee=0.0002 trials=2000 93s
+ train: {'n': 290, 'win': 0.8241, 'exp': 0.0074, 'pf': 2.9668, 'total': 7.0561, 'mdd': 0.1068, 'sharpe': 3.3253}
+ valid: {'n': 113, 'win': 0.7522, 'exp': 0.0035, 'pf': 1.8863, 'total': 0.4713, 'mdd': 0.0864, 'sharpe': 2.0482, 'per_year': 56.4267}
+ params: {'ema_f': 98, 'ema_s': 254, 'slope': 12, 'rsi_n': 30, 'rsi_lo': 17, 'rsi_hi': 92, 'macd_f': 6, 'macd_s': 23, 'macd_g': 8, 'bb_n': 46, 'bb_k': 2.137, 'w_trend': 0.425, 'w_rsi': -0.772, 'w_macd': -0.877, 'w_bb': -0.016, 'th': 86.695, 'tp': 1.879, 'sl': 7.074, 'hold': 62}

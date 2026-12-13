@@ -1,0 +1,4 @@
+15m sharpe fee=0.00075 trials=2000 81s
+ train: {'n': 602, 'win': 0.5515, 'exp': 0.0028, 'pf': 1.3332, 'total': 3.2716, 'mdd': 0.3941, 'sharpe': 1.1232}
+ valid: {'n': 16, 'win': 0.25, 'exp': -0.0087, 'pf': 0.4097, 'total': -0.1359, 'mdd': 0.1478, 'sharpe': -0.8371, 'per_year': 7.9896}
+ params: {'ema_f': 40, 'ema_s': 138, 'slope': 12, 'rsi_n': 27, 'rsi_lo': 23, 'rsi_hi': 91, 'macd_f': 14, 'macd_s': 55, 'macd_g': 10, 'bb_n': 10, 'bb_k': 2.322, 'w_trend': 0.801, 'w_rsi': 0.67, 'w_macd': -0.221, 'w_bb': -0.702, 'th': 57.685, 'tp': 3.998, 'sl': 6.165, 'hold': 11, 'gate': 0.01}
