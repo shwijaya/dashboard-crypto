@@ -1,0 +1,11 @@
+ETHUSDT 5m  uji | lama n=5339 win=0.440 exp=-0.154% | v2(th 65) n=7431 win=0.449 exp=-0.144% CI [-0.153, -0.135]
+ETHUSDT 15m uji | lama n=1592 win=0.482 exp=-0.179% | v2(th 65) n=2262 win=0.473 exp=-0.183% CI [-0.213, -0.154]
+ETHUSDT 1h  uji | lama n= 349 win=0.487 exp=-0.231% | v2(th 55) n= 834 win=0.507 exp=-0.117% CI [-0.225, -0.007]
+ETHUSDT 4h  uji | lama n=  89 win=0.551 exp=+0.150% | v2(th 55) n= 209 win=0.450 exp=-0.555% CI [-0.971, -0.13]
+ETHUSDT 1d  uji | lama n=  17 win=0.471 exp=-0.564% | v2(th 60) n=  22 win=0.318 exp=-3.010% CI [-5.885, 0.003]
+BTCUSDT 5m  uji | lama n=5669 win=0.322 exp=-0.152% | v2(th 65) n=7573 win=0.319 exp=-0.156% CI [-0.162, -0.15]
+BTCUSDT 15m uji | lama n=1648 win=0.455 exp=-0.169% | v2(th 65) n=2349 win=0.479 exp=-0.155% CI [-0.173, -0.136]
+BTCUSDT 1h  uji | lama n= 351 win=0.521 exp=-0.107% | v2(th 55) n= 841 win=0.512 exp=-0.118% CI [-0.194, -0.046]
+BTCUSDT 4h  uji | lama n=  99 win=0.485 exp=-0.173% | v2(th 55) n= 214 win=0.486 exp=-0.289% CI [-0.573, -0.014]
+BTCUSDT 1d  uji | lama n=  27 win=0.407 exp=-1.484% | v2(th 60) n=  25 win=0.320 exp=-1.850% CI [-3.612, 0.047]
+w_v2 {'trend': 0.0228, 'rsi': 0.0044, 'macd': -0.014, 'bb': 0.0146} th {'5m': 65, '15m': 65, '1h': 55, '4h': 55, '1d': 60}
