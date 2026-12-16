@@ -13,7 +13,7 @@ window.RK_USERS=[{s:'f3ea7c74b8f7f3e0c5470d38aec4db3c',h:'67b933f569f46ccb84e56d
 window.rkSession=function(){try{const v=JSON.parse(sessionStorage.getItem('rk-auth')||localStorage.getItem('rk-auth')||'null');return v&&v.exp>Date.now()&&RK_USERS.some(u=>u.h.slice(0,24)===v.tag)?v:null}catch(e){return null}};
 if(!rkSession())document.documentElement.classList.add('locked');</script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f6f9,#0d1117);--card:light-dark(#ffffff,#161b22);--bg2:light-dark(#ffffff,#161b22);--bg3:light-dark(#eef1f5,#212833);--ink:light-dark(#0f172a,#e6edf3);--mute:light-dark(#5b6577,#8d98a8);--dusk:light-dark(#64748b,#7d8aa0);--acc:light-dark(#2f5bea,#6d8cff);--onacc:#ffffff;--rose:light-dark(#d1344b,#ff6b81);--mint:light-dark(#0e8a5a,#3ccf91);--sun:light-dark(#b26a00,#f2b84b);--line:light-dark(#e2e7ef,#2a3340);--onrose:#ffffff;--shadow:light-dark(0 1px 2px rgba(15,23,42,.05),0 1px 2px rgba(0,0,0,.4))}
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f9,#0d1117);--card:light-dark(#ffffff,#161b22);--bg2:light-dark(#ffffff,#161b22);--bg3:light-dark(#eef1f5,#212833);--ink:light-dark(#0f172a,#e6edf3);--mute:light-dark(#5b6577,#8d98a8);--dusk:light-dark(#64748b,#7d8aa0);--acc:light-dark(#2f5bea,#6d8cff);--onacc:#ffffff;--rose:light-dark(#d1344b,#ff6b81);--mint:light-dark(#0e8a5a,#3ccf91);--sun:light-dark(#b26a00,#f2b84b);--line:light-dark(#e2e7ef,#2a3340);--obb:light-dark(#3b9ae8,#6cb8ff);--obs:light-dark(#f0707a,#ff8f96);--onrose:#ffffff;--shadow:light-dark(0 1px 2px rgba(15,23,42,.05),0 1px 2px rgba(0,0,0,.4))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -164,7 +164,7 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
 </style>
 <section id="helpp" class="panel help" hidden><div class="wrap">
   <div class="ph"><h3>Panduan</h3><button id="helpclose" type="button">Tutup</button></div>
-  <nav class="hnav"><a href="#h-mulai">Mulai</a><a href="#h-ringkas">Ringkasan</a><a href="#h-grafik">Grafik</a><a href="#h-aksi">Rencana dan alasan</a><a href="#h-hit">Hit rate</a><a href="#h-cci">CCI riset</a><a href="#h-alert">Alert</a><a href="#h-hitung">Cara menghitung</a><a href="#h-ingat">Yang perlu diingat</a></nav>
+  <nav class="hnav"><a href="#h-mulai">Mulai</a><a href="#h-ringkas">Ringkasan</a><a href="#h-grafik">Grafik</a><a href="#h-aksi">Rencana dan alasan</a><a href="#h-hit">Hit rate</a><a href="#h-fitur">Fitur grafik</a><a href="#h-cci">CCI riset</a><a href="#h-alert">Alert</a><a href="#h-hitung">Cara menghitung</a><a href="#h-ingat">Yang perlu diingat</a></nav>
 
   <h4 id="h-mulai">Mulai dalam 6 langkah</h4>
   <ol>
@@ -207,6 +207,15 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
   <p>Hit rate menunjukkan berapa persen sinyal di masa lalu yang terbukti benar. Hit rate 60% untuk sinyal BELI setelah 4 jam berarti 6 dari 10 sinyal beli diikuti kenaikan harga 4 jam kemudian.</p>
   <p>Bandingkan angka itu dengan kolom <b>Peluang tanpa sinyal</b>. Misalnya harga memang naik 52% dari waktu tanpa sinyal apa pun, dan sinyal beli punya hit rate 60%. Selisih 8 poin itulah nilai tambah sinyal. Selisih di bawah 3 poin, atau sinyal yang muncul kurang dari 20 kali, belum bisa dijadikan pegangan. Tabel perbandingan membantu Anda memilih timeframe yang sinyalnya paling sering benar.</p>
 
+  <h4 id="h-fitur">Pilihan tampilan dan indikator grafik</h4>
+  <p>Baris di atas grafik punya dua pengaturan. Pilihannya diingat di browser ini.</p>
+  <ul>
+    <li><b>Tampilan harga</b>: <b>Garis</b> menampilkan harga penutupan. <b>Candle</b> menampilkan harga buka, tertinggi, terendah, dan tutup tiap candle: hijau kalau tutup di atas harga buka, merah kalau di bawahnya. Pada tampilan candle ada pilihan <b>Warna candle</b>: default (hijau dan merah) atau merah dan putih, dengan candle naik berwarna putih.</li>
+    <li><b>Fitur 1: Tren &amp; sinyal</b> menampilkan EMA 50, EMA 200, Bollinger Bands, dan segitiga sinyal beli atau jual dari skor dashboard.</li>
+    <li><b>Fitur 2: Extreme Order Block</b> menampilkan zona order block versi Smart Money Concepts. Dashboard mencari swing high dan swing low (lebih ekstrem dari 5 candle di kiri dan kanannya), lalu menandai saat harga tutup menembus swing itu dengan gerakan minimal 1,5 kali ATR. Zona OB ekstrem adalah candle berlawanan terakhir di titik asal gerakan tersebut: di dasar gerakan untuk zona beli (biru muda), di puncak gerakan untuk zona jual (merah muda). Zona yang sudah dimasuki harga digambar putus-putus dengan keterangan "tersentuh". Zona dihapus kalau harga tutup menembus sisi jauhnya. Yang tampil hanya dua zona aktif terdekat untuk tiap arah.</li>
+    <li>Kedua fitur boleh dinyalakan bersamaan atau salah satu saja. Garis harga rekomendasi dan grafik skor di bawah selalu tampil.</li>
+  </ul>
+  <p>Fitur 2 hanya tampilan. Zona order block tidak memengaruhi skor, rekomendasi, maupun alert, karena belum diuji dengan data historis seperti indikator lain di dashboard ini.</p>
   <h4 id="h-cci">Sinyal CCI 5 menit (hasil riset)</h4>
   <p>Kotak bergaris putus di bagian paling bawah kartu BTC dan ETH adalah sinyal Commodity Channel Index dari riset pengujian indikator TradingView. Sinyal beli muncul kalau CCI(50) grafik 5 menit naik melewati −251 saat pasar sedang bergejolak, yaitu ATR(14) minimal 1% dari harga. Setelah itu targetnya 2,4 kali ATR di atas harga masuk, stop loss 7,4 kali ATR di bawahnya, dan posisi ditutup paling lambat 68 candle (5 jam 40 menit) kemudian. Parameter ini dicari di data ETH 2017 sampai 2022. Di data 2025 sampai 2026 hasilnya 12 transaksi dengan 10 untung, tapi jumlah itu terlalu sedikit untuk dijadikan pegangan. Anggap sinyal ini bahan paper trading, bukan perintah beli.</p>
   <p>Saat sinyal aktif, kotaknya berbingkai hijau dan berisi jam mulai, harga masuk, target, stop loss, dan jam paling lambat posisi ditutup. Saat tidak aktif, kotak ini menampilkan nilai CCI sekarang, volatilitas dibanding syaratnya, dan sinyal terakhir beserta hasilnya. Parameter ini dituning untuk ETH, jadi untuk BTC hanya sebagai pembanding.</p>
@@ -348,6 +357,12 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
 .reco div{display:flex;justify-content:space-between;gap:14px;padding:3px 0}
 .reco div span{color:var(--mute)}
 .reco div b{font-size:17px}
+.ctools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:2px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.cgrp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.clab{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.seg.sm button{min-height:32px;padding:0 12px;font-size:13px}
+.ftog select{min-height:32px;font-size:13px;padding:0 8px}
+.ftog{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}.ftog input{width:17px;height:17px;accent-color:var(--acc)}.ftog small{color:var(--mute)}
+.legend .box{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .chartbox{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:14px;padding:14px 10px 8px}
 #chart{width:100%;height:380px;display:block}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);padding:4px 10px}
@@ -363,16 +378,15 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
     <div id="reco" class="reco" hidden></div>
   </div>
   <div class="chartbox">
-    <svg id="chart" aria-label="Grafik harga"></svg>
-    <div class="legend">
-      <span><i style="background:var(--ink)"></i>Harga</span>
-      <span><i style="background:var(--sun)"></i>EMA 50</span>
-      <span><i style="background:var(--dusk)"></i>EMA 200</span>
-      <span><i style="background:var(--mint)"></i>▲ sinyal beli</span>
-      <span><i style="background:var(--rose)"></i>▼ sinyal jual</span>
-      <span>Garis putus-putus: harga rekomendasi</span>
-      <span>Grafik bawah: skor 0 sampai 100</span>
+    <div class="ctools">
+      <div class="cgrp"><span class="clab">Tampilan harga</span><div class="seg sm" id="cstyle" role="group" aria-label="Tampilan harga"><button type="button" data-v="line" aria-pressed="true">Garis</button><button type="button" data-v="candle" aria-pressed="false">Candle</button></div>
+        <label class="ftog" id="ccolw">Warna candle <select id="ccol"><option value="def">Default (hijau dan merah)</option><option value="rw">Merah dan putih</option></select></label></div>
+      <div class="cgrp"><span class="clab">Indikator</span>
+        <label class="ftog"><input type="checkbox" id="f1"> Fitur 1: Tren &amp; sinyal <small>(EMA, Bollinger, sinyal beli/jual)</small></label>
+        <label class="ftog"><input type="checkbox" id="f2"> Fitur 2: Extreme Order Block</label></div>
     </div>
+    <svg id="chart" aria-label="Grafik harga"></svg>
+    <div class="legend" id="legend"></div>
   </div>
 </section>
 
@@ -526,13 +540,13 @@ function similar(A,score,hz,band=5){
 }
 /* ---------- seri candle ringkas (typed array) ---------- */
 const isS=x=>!!x&&x.t instanceof Float64Array;
-function newS(n,ms){return {n,ms,t:new Float64Array(n),h:new Float32Array(n),l:new Float32Array(n),c:new Float32Array(n)}}
-function toSeries(arr,ms){if(isS(arr))return arr;const a=(arr||[]).slice().sort((x,y)=>x.t-y.t),o=[];for(const k of a){if(o.length&&o[o.length-1].t===k.t)o[o.length-1]=k;else o.push(k)}const S=newS(o.length,ms);o.forEach((k,i)=>{S.t[i]=k.t;S.h[i]=k.h;S.l[i]=k.l;S.c[i]=k.c});return S}
-function sliceS(S,a,b){const R=newS(b-a,S.ms);R.t.set(S.t.subarray(a,b));R.h.set(S.h.subarray(a,b));R.l.set(S.l.subarray(a,b));R.c.set(S.c.subarray(a,b));return R}
-function concatS(A,B){if(!A||!A.n)return B;if(!B||!B.n)return A;let na=A.n;while(na>0&&A.t[na-1]>=B.t[0])na--;const R=newS(na+B.n,B.ms);for(const f of ['t','h','l','c']){R[f].set(A[f].subarray(0,na));R[f].set(B[f],na)}return R}
+function newS(n,ms){return {n,ms,t:new Float64Array(n),o:new Float32Array(n),h:new Float32Array(n),l:new Float32Array(n),c:new Float32Array(n)}}
+function toSeries(arr,ms){if(isS(arr))return arr;const a=(arr||[]).slice().sort((x,y)=>x.t-y.t),o=[];for(const k of a){if(o.length&&o[o.length-1].t===k.t)o[o.length-1]=k;else o.push(k)}const S=newS(o.length,ms);o.forEach((k,i)=>{S.t[i]=k.t;S.o[i]=k.o!=null&&!isNaN(k.o)?k.o:(i?o[i-1].c:k.c);S.h[i]=k.h;S.l[i]=k.l;S.c[i]=k.c});return S}
+function sliceS(S,a,b){const R=newS(b-a,S.ms);R.t.set(S.t.subarray(a,b));R.o.set(S.o.subarray(a,b));R.h.set(S.h.subarray(a,b));R.l.set(S.l.subarray(a,b));R.c.set(S.c.subarray(a,b));return R}
+function concatS(A,B){if(!A||!A.n)return B;if(!B||!B.n)return A;let na=A.n;while(na>0&&A.t[na-1]>=B.t[0])na--;const R=newS(na+B.n,B.ms);for(const f of ['t','o','h','l','c']){R[f].set(A[f].subarray(0,na));R[f].set(B[f],na)}return R}
 function mergeS(S,objs,max){let R=concatS(S,toSeries(objs,S.ms));if(isFinite(max)&&R.n>max)R=sliceS(R,R.n-max,R.n);return R}
-function closedView(S,now){let n=S.n;while(n>0&&S.t[n-1]+S.ms-1000>=now)n--;if(n===S.n)return S;return {n,ms:S.ms,t:S.t.subarray(0,n),h:S.h.subarray(0,n),l:S.l.subarray(0,n),c:S.c.subarray(0,n)}}
-function tailObjs(S,m){const a=Math.max(0,S.n-m),o=[];for(let i=a;i<S.n;i++)o.push({t:S.t[i],ct:S.t[i]+S.ms-1000,h:S.h[i],l:S.l[i],c:S.c[i]});return o}
+function closedView(S,now){let n=S.n;while(n>0&&S.t[n-1]+S.ms-1000>=now)n--;if(n===S.n)return S;return {n,ms:S.ms,t:S.t.subarray(0,n),o:S.o.subarray(0,n),h:S.h.subarray(0,n),l:S.l.subarray(0,n),c:S.c.subarray(0,n)}}
+function tailObjs(S,m){const a=Math.max(0,S.n-m),o=[];for(let i=a;i<S.n;i++)o.push({t:S.t[i],ct:S.t[i]+S.ms-1000,o:S.o[i],h:S.h[i],l:S.l[i],c:S.c[i]});return o}
 // skor untuk seluruh riwayat, dihitung sekali jalan (rumus sama dengan analyze)
 function scoreSeries(S){
   const n=S.n,c=S.c,h=S.h,l=S.l,out=new Float32Array(n).fill(NaN);
@@ -590,9 +604,9 @@ const IDB={db:null,
   async clear(){const db=await this.open();return new Promise(res=>{const t=db.transaction('series','readwrite');t.objectStore('series').clear();t.oncomplete=()=>res();t.onerror=()=>res()})}};
 async function saveSeries(sym,tf,force){const k=sym+'|'+tf.id,S=state.raw&&state.raw[sym]&&state.raw[sym][tf.id];const sr=state.src[sym+tf.id];if(!S||!S.n||(sr!=='Binance'&&sr!=='Server + Binance'))return;
   if(!force&&Date.now()-(state.savedAt[k]||0)<6e5)return;state.savedAt[k]=Date.now();
-  try{await IDB.put(k,{t:S.t,h:S.h,l:S.l,c:S.c,n:S.n,ms:S.ms,full:!!state.full[k],first:state.first[k]||null,src:sr,csv:state.csvMeta[k]||null})}catch(e){log('warn','Riwayat tidak bisa disimpan di browser',e.message)}}
+  try{await IDB.put(k,{v:2,t:S.t,o:S.o,h:S.h,l:S.l,c:S.c,n:S.n,ms:S.ms,full:!!state.full[k],first:state.first[k]||null,src:sr,csv:state.csvMeta[k]||null})}catch(e){log('warn','Riwayat tidak bisa disimpan di browser',e.message)}}
 async function loadCache(){const raw={};let got=0;
-  try{for(const a of ASSETS){raw[a.sym]={};for(const tf of TFS){const v=await IDB.get(a.sym+'|'+tf.id);if(v&&v.n>0){raw[a.sym][tf.id]={n:v.n,ms:v.ms,t:v.t,h:v.h,l:v.l,c:v.c};state.src[a.sym+tf.id]=v.src||'Binance';state.full[a.sym+'|'+tf.id]=!!v.full;if(v.csv)state.csvMeta[a.sym+'|'+tf.id]=v.csv;if(v.first)state.first[a.sym+'|'+tf.id]=v.first;got++}}}}catch(e){log('warn','Riwayat tersimpan tidak bisa dibaca',e.message);return null}
+  try{for(const a of ASSETS){raw[a.sym]={};for(const tf of TFS){const v=await IDB.get(a.sym+'|'+tf.id);if(v&&v.n>0&&v.o){raw[a.sym][tf.id]={n:v.n,ms:v.ms,t:v.t,o:v.o,h:v.h,l:v.l,c:v.c};state.src[a.sym+tf.id]=v.src||'Binance';state.full[a.sym+'|'+tf.id]=!!v.full;if(v.csv)state.csvMeta[a.sym+'|'+tf.id]=v.csv;if(v.first)state.first[a.sym+'|'+tf.id]=v.first;got++}}}}catch(e){log('warn','Riwayat tersimpan tidak bisa dibaca',e.message);return null}
   return got?raw:null}
 /* ---------- CSV di server (GitHub Pages) ---------- */
 const CSVL='Server + Binance';
@@ -604,7 +618,7 @@ async function fetchMonth(sym,tf,m,n){
   if(buf[0]===0x1f&&buf[1]===0x8b){if(!('DecompressionStream' in window))throw new Error('Browser ini belum bisa membuka file .gz');text=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
   else text=new TextDecoder().decode(buf);
   const L=text.split('\n'),S=newS(L.length,tf.ms);let k=0;
-  for(const ln of L){if(!ln||ln.charCodeAt(0)>57)continue;const p=ln.split(',');S.t[k]=+p[0];S.h[k]=+p[2];S.l[k]=+p[3];S.c[k]=+p[4];k++}
+  for(const ln of L){if(!ln||ln.charCodeAt(0)>57)continue;const p=ln.split(',');S.t[k]=+p[0];S.o[k]=+p[1];S.h[k]=+p[2];S.l[k]=+p[3];S.c[k]=+p[4];k++}
   return sliceS(S,0,k);
 }
 async function poolRun(items,fn,conc=6){let i=0;const w=async()=>{while(i<items.length){const j=i++;await fn(items[j],j)}};await Promise.all(Array.from({length:Math.min(conc,items.length)},w))}
@@ -667,7 +681,7 @@ async function bnQuiet(q){
   }
   throw new ApiErr('Binance tidak membalas setelah beberapa kali dicoba');
 }
-function rowsToS(rows,ms){const S=newS(rows.length,ms);rows.forEach((x,i)=>{S.t[i]=x[0];S.h[i]=+x[2];S.l[i]=+x[3];S.c[i]=+x[4]});return S}
+function rowsToS(rows,ms){const S=newS(rows.length,ms);rows.forEach((x,i)=>{S.t[i]=x[0];S.o[i]=+x[1];S.h[i]=+x[2];S.l[i]=+x[3];S.c[i]=+x[4]});return S}
 function showBf(on,done,total,label){const el=$('bf');el.hidden=!on;if(!on)return;const p=total?done/total:0;$('bfbar').style.width=(p*100).toFixed(1)+'%';$('bft').textContent=`${state.rawCfg.startsWith('csv|')?'Memuat riwayat dari server':'Mengambil riwayat sejak 2017'}: ${Math.floor(p*100)}% (${done.toLocaleString('id-ID')} dari ${total.toLocaleString('id-ID')} permintaan${label?', '+label:''})`}
 async function backfill(){
   if(state.bfRun||state.demo||$('mode').value!=='max')return;
@@ -955,23 +969,66 @@ function renderDetail(){
     return `<tr${ti===state.t?' style="background:var(--bg2)"':''}><td>${t.name}</td><td>${span(Y.S.t[Y.S.n-1]-Y.S.t[0])}${state.bfRun&&!state.full[a.sym+'|'+t.id]?' (dimuat…)':''}</td><td>${t.hz[1].k}</td><td class="num">${b.n}</td><td class="num">${pct(b.hit)}</td>${ec(b)}<td class="num">${s2.n}</td><td class="num">${pct(s2.hit)}</td>${ec(s2)}</tr>`}).join('');
   drawChart();
 }
+/* ---------- Extreme Order Block (Smart Money Concepts) ----------
+   1. Swing high/low: puncak atau dasar yang lebih ekstrem dari 5 candle di kiri dan kanannya.
+   2. Penembusan struktur: close menembus swing high (naik) atau swing low (turun) terakhir.
+   3. Zona: candle berlawanan terakhir di titik asal kaki yang menembus (dasar kaki untuk zona beli,
+      puncak kaki untuk zona jual), selebar high sampai low candle itu.
+   4. Filter: kaki yang menembus bergerak minimal 1,5 ATR(14).
+   5. Status: aktif, tersentuh (harga sudah masuk zona), gugur (close menembus sisi jauh zona). */
+const OBP={len:5,disp:1.5,show:2};
+function extremeOB(K){
+  const n=K.length,L=OBP.len;if(n<L*4)return [];
+  const at=atr(K.map(k=>k.h),K.map(k=>k.l),K.map(k=>k.c),14),zones=[];
+  let sh=null,sl=null;
+  for(let i=L;i<n;i++){
+    const p=i-L;   // pivot yang baru terkonfirmasi di candle i
+    if(p>=L){let H=true,Lo=true;for(let j=p-L;j<=p+L;j++){if(j===p)continue;if(K[j].h>=K[p].h&&(j<p||K[j].h>K[p].h))H=false;if(K[j].l<=K[p].l&&(j<p||K[j].l<K[p].l))Lo=false}
+      if(H)sh={i:p,v:K[p].h,used:false};if(Lo)sl={i:p,v:K[p].l,used:false}}
+    const a=at[i];if(isNaN(a))continue;
+    if(sh&&!sh.used&&K[i].c>sh.v){sh.used=true;
+      let m=sh.i;for(let j=sh.i;j<=i;j++)if(K[j].l<K[m].l)m=j;
+      if(K[i].c-K[m].l>=OBP.disp*a){let o=m;while(o>Math.max(0,m-2*L)&&!(K[o].c<K[o].o))o--;if(!(K[o].c<K[o].o))o=m;zones.push({d:1,i0:o,top:K[o].h,bot:K[o].l,at:i})}}
+    if(sl&&!sl.used&&K[i].c<sl.v){sl.used=true;
+      let m=sl.i;for(let j=sl.i;j<=i;j++)if(K[j].h>K[m].h)m=j;
+      if(K[m].h-K[i].c>=OBP.disp*a){let o=m;while(o>Math.max(0,m-2*L)&&!(K[o].c>K[o].o))o--;if(!(K[o].c>K[o].o))o=m;zones.push({d:-1,i0:o,top:K[o].h,bot:K[o].l,at:i})}}
+  }
+  for(const z of zones){for(let m=z.at+1;m<n;m++){
+    if(z.d>0){if(K[m].c<z.bot){z.dead=m;break}if(!z.hit&&K[m].l<=z.top)z.hit=m}
+    else{if(K[m].c>z.top){z.dead=m;break}if(!z.hit&&K[m].h>=z.bot)z.hit=m}}}
+  const c=K[n-1].c,live=zones.filter(z=>!z.dead),dist=z=>z.d>0?c-z.top:z.bot-c;
+  const pick=d=>live.filter(z=>z.d===d).sort((p,q)=>Math.abs(dist(p))-Math.abs(dist(q))).slice(0,OBP.show);
+  return pick(1).concat(pick(-1))}
+const CH={ccol:LS.get('rkm-ccol','def'),style:LS.get('rkm-cstyle','line'),f1:LS.get('rkm-f1','1')==='1',f2:LS.get('rkm-f2','1')==='1'};
 function drawChart(){
   const svg=$('chart');if(!state.an)return;
   const tf=TFS[state.t],X=state.an[ASSETS[state.a].sym][tf.id];if(!lastRow(X))return;
   const N=180,st=Math.max(0,X.k.length-N),K=X.k.slice(st);
   const w=svg.clientWidth||800,h=svg.clientHeight||360,pl=8,pr=84,pt=24,ph=h*.68,sy0=ph+24,sh=h-sy0-16;
   const LV=state.lv&&state.lv.lines||[];
-  const vals=K.flatMap((k,j)=>[k.h,k.l,X.e50[st+j],X.e200[st+j]]).concat(LV.map(l=>l[0])).filter(v=>!isNaN(v));
+  const OB=CH.f2?extremeOB(X.k):[],obOff=X.k.length-K.length;
+  const vals=K.flatMap((k,j)=>CH.f1?[k.h,k.l,X.e50[st+j],X.e200[st+j]]:[k.h,k.l]).concat(LV.map(l=>l[0])).concat(OB.flatMap(z=>[z.top,z.bot])).filter(v=>!isNaN(v));
   const mn=Math.min(...vals),mx=Math.max(...vals);
   const xs=j=>pl+j*(w-pl-pr)/(K.length-1),ys=v=>pt+(1-(v-mn)/(mx-mn||1))*(ph-pt),ss=v=>sy0+(1-v/100)*sh;
   const path=arr=>arr.map((v,j)=>isNaN(v)?'':(j&&!isNaN(arr[j-1])?'L':'M')+xs(j).toFixed(1)+' '+ys(v).toFixed(1)).join('');
   const bbu=[],bbl=[];K.forEach((_,j)=>{const r=X.rows[st+j];if(r){bbu.push(xs(j).toFixed(1)+' '+ys(r.raw.up).toFixed(1));bbl.unshift(xs(j).toFixed(1)+' '+ys(r.raw.lo).toFixed(1))}});
-  let g=bbu.length?`<path d="M${bbu.join('L')}L${bbl.join('L')}Z" style="fill:var(--dusk)" opacity=".16"/>`:'';
+  let g=CH.f1&&bbu.length?`<path d="M${bbu.join('L')}L${bbl.join('L')}Z" style="fill:var(--dusk)" opacity=".16"/>`:'';
+  // Fitur 2: zona Extreme Order Block, dari candle asal sampai tepi kanan
+  const used=[];
+  OB.forEach(z=>{const j=z.i0-obOff,x0=xs(Math.max(0,j)),x1=w-pr,y0=ys(z.top),y1=ys(z.bot),col=z.d>0?'obb':'obs',op=z.hit?.12:.26;
+    let ly=z.d>0?y1-3:y0+10;while(used.some(u=>Math.abs(u-ly)<12))ly+=z.d>0?12:-12;used.push(ly);
+    g+=`<rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${(x1-x0).toFixed(1)}" height="${Math.max(2,y1-y0).toFixed(1)}" style="fill:var(--${col});stroke:var(--${col})" fill-opacity="${op}" stroke-opacity="${z.hit?.35:.7}" stroke-width=".8"${z.hit?' stroke-dasharray="3 3"':''}/>`+
+       `<text x="${(w-pr-4).toFixed(1)}" text-anchor="end" y="${ly.toFixed(1)}" font-size="10" font-weight="600" style="fill:var(--${col});paint-order:stroke;stroke:var(--card);stroke-width:3px">OB ekstrem ${z.d>0?'beli':'jual'}${z.hit?' · tersentuh':''}</text>`});
   for(let t=0;t<=4;t++){const v=mn+(mx-mn)*t/4,y=ys(v);g+=`<line x1="${pl}" x2="${w-pr}" y1="${y}" y2="${y}" style="stroke:var(--line)"/><text x="${w-pr+6}" y="${y+4}" font-size="11" style="fill:var(--mute)">${fmtP(v)}</text>`}
-  g+=`<path d="${path(K.map((_,j)=>X.e200[st+j]))}" style="stroke:var(--dusk)" stroke-width="1.6" fill="none"/>`;
-  g+=`<path d="${path(K.map((_,j)=>X.e50[st+j]))}" style="stroke:var(--sun)" stroke-width="1.4" fill="none"/>`;
-  g+=`<path d="${path(K.map(k=>k.c))}" style="stroke:var(--ink)" stroke-width="1.8" fill="none"/>`;
-  (X.events||[]).filter(e=>e.i-X.off>=st).forEach(e=>{const j=e.i-X.off-st,x=xs(j);if(e.s==='BUY'){const y=ys(K[j].l)+12;g+=`<path d="M${x} ${y-8}l6 10h-12z" style="fill:var(--mint)"/>`}else{const y=ys(K[j].h)-12;g+=`<path d="M${x} ${y+8}l6 -10h-12z" style="fill:var(--rose)"/>`}});
+  if(CH.f1){g+=`<path d="${path(K.map((_,j)=>X.e200[st+j]))}" style="stroke:var(--dusk)" stroke-width="1.6" fill="none"/>`;
+  g+=`<path d="${path(K.map((_,j)=>X.e50[st+j]))}" style="stroke:var(--sun)" stroke-width="1.4" fill="none"/>`}
+  if(CH.style==='candle'){const cw=Math.max(1,(w-pl-pr)/K.length*.62);const rw=CH.ccol==='rw';
+    K.forEach((k,j)=>{const x=xs(j),up=k.c>=k.o,yo=ys(k.o),yc=ys(k.c);
+      // merah-putih: candle naik berisi putih dengan garis tepi supaya tetap terlihat di latar terang
+      const fill=up?(rw?'#ffffff':'var(--mint)'):'var(--rose)',edge=up?(rw?'var(--ink)':'var(--mint)'):'var(--rose)';
+      g+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${ys(k.h).toFixed(1)}" y2="${ys(k.l).toFixed(1)}" style="stroke:${edge}" stroke-width="1"/><rect x="${(x-cw/2).toFixed(1)}" y="${Math.min(yo,yc).toFixed(1)}" width="${cw.toFixed(1)}" height="${Math.max(1,Math.abs(yc-yo)).toFixed(1)}" style="fill:${fill};stroke:${edge}" stroke-width="${up&&rw?.8:0}"/>`})}
+  else g+=`<path d="${path(K.map(k=>k.c))}" style="stroke:var(--ink)" stroke-width="1.8" fill="none"/>`;
+  if(CH.f1)(X.events||[]).filter(e=>e.i-X.off>=st).forEach(e=>{const j=e.i-X.off-st,x=xs(j);if(e.s==='BUY'){const y=ys(K[j].l)+12;g+=`<path d="M${x} ${y-8}l6 10h-12z" style="fill:var(--mint)"/>`}else{const y=ys(K[j].h)-12;g+=`<path d="M${x} ${y+8}l6 -10h-12z" style="fill:var(--rose)"/>`}});
   // garis harga rekomendasi: tipis, label tidak saling menimpa dan tidak terpotong di tepi atas
   const LS=LV.map(([v,lb,col])=>({v,lb,col,y:ys(v)})).sort((p,q)=>p.y-q.y);let prev=-1e9;
   LS.forEach(o=>{o.ty=Math.max(o.y-4,prev+13,13);prev=o.ty});
@@ -981,7 +1038,17 @@ function drawChart(){
   g+=`<text x="${w-pr+6}" y="${ss(cfg.hi)+4}" font-size="11" style="fill:var(--mint)">${cfg.hi}</text><text x="${w-pr+6}" y="${ss(cfg.lo)+4}" font-size="11" style="fill:var(--rose)">${cfg.lo}</text>`;
   g+=`<text x="${pl}" y="${h-2}" font-size="11" style="fill:var(--mute)">${fmtT(K[0].t,tf)}</text><text x="${w-pr}" y="${h-2}" font-size="11" style="fill:var(--mute)" text-anchor="end">${fmtT(K.at(-1).t,tf)} · ${K.length} candle terakhir</text>`;
   svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=g;
+  const it=[CH.style==='candle'?(CH.ccol==='rw'?'<span><i class="box" style="background:#fff;outline:1px solid var(--ink)"></i>Candle naik</span>':'<span><i class="box" style="background:var(--mint)"></i>Candle naik</span>')+'<span><i class="box" style="background:var(--rose)"></i>Candle turun</span>':'<span><i style="background:var(--ink)"></i>Harga</span>'];
+  if(CH.f1)it.push('<span><i style="background:var(--sun)"></i>EMA 50</span><span><i style="background:var(--dusk)"></i>EMA 200</span><span><i class="box" style="background:var(--dusk);opacity:.35"></i>Bollinger Bands</span><span><i style="background:var(--mint)"></i>▲ sinyal beli</span><span><i style="background:var(--rose)"></i>▼ sinyal jual</span>');
+  if(CH.f2)it.push(`<span><i class="box" style="background:var(--obb);opacity:.5"></i>OB ekstrem beli</span><span><i class="box" style="background:var(--obs);opacity:.5"></i>OB ekstrem jual</span><span>${OB.length?'Kotak putus-putus: zona sudah tersentuh':'Belum ada zona OB aktif di grafik ini'}</span>`);
+  it.push('<span>Garis putus-putus: harga rekomendasi</span><span>Grafik bawah: skor 0 sampai 100</span>');
+  $('legend').innerHTML=it.join('');
 }
+function syncCH(){$('ccol').value=CH.ccol;$('ccolw').hidden=CH.style!=='candle';$('cstyle').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===CH.style));$('f1').checked=CH.f1;$('f2').checked=CH.f2}
+syncCH();
+$('cstyle').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;CH.style=b.dataset.v;LS.set('rkm-cstyle',CH.style);syncCH();drawChart()});
+$('ccol').addEventListener('change',()=>{CH.ccol=$('ccol').value;LS.set('rkm-ccol',CH.ccol);drawChart()});
+['f1','f2'].forEach(id=>$(id).addEventListener('change',()=>{CH[id]=$(id).checked;LS.set('rkm-'+id,CH[id]?'1':'0');drawChart()}));
 const chartRO=new ResizeObserver(drawChart);chartRO.observe($('chart'));
 
 // gulir ke rincian tanpa tertutup header yang menempel di atas
