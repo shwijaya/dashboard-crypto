@@ -59,3 +59,15 @@ Workflow `.github/workflows/update-data.yml` berjalan setiap jam pada menit ke-1
 Dashboard menampilkan layar login sebelum memuat data. Akun disimpan di `window.RK_USERS` (bagian `<head>` di `index.html`) sebagai salt dan hash PBKDF2-SHA256, bukan password. Tambah akun dengan `python scripts/make_login.py nama@contoh.com`, lalu tempel barisnya ke `RK_USERS`.
 
 Catatan: ini gerbang di sisi browser. Kode halaman dan file CSV di `data/` tetap publik di GitHub Pages, jadi login ini mencegah orang awam membuka dashboard, bukan pengamanan data.
+
+## Jurnal paper trading
+
+`scripts/journal.py` berjalan di workflow `update-data.yml` setiap jam, setelah data diperbarui. Skrip ini menghitung ulang
+sinyal BELI dari candle yang sudah tutup (skor dashboard untuk BTC dan ETH di 5 menit sampai 1 hari, plus CCI 5 menit hasil riset),
+mengikuti setiap posisi sampai target, stop loss atau batas waktu, lalu menulis `data/journal.json` dan `data/journal.csv` ke situs.
+Hasil dihitung setelah biaya 0,075% per sisi. Jurnal mulai 16 Desember 2026 dan aturannya tidak diubah selama berjalan.
+
+Notifikasi Telegram bersifat opsional. Tambahkan secret `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_CHAT_ID` di
+Settings → Secrets and variables → Actions. Tanpa secret itu, jurnal tetap dibuat dan notifikasi dilewati.
+
+Catatan: repo dan situs bersifat publik, jadi file jurnal juga bisa dibaca siapa pun yang tahu alamatnya.

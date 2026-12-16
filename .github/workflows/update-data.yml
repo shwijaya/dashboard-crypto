@@ -32,6 +32,15 @@ jobs:
           SITE_DATA_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data
         run: python scripts/update_data.py --out _site/data --seed-url "$SITE_DATA_URL"
 
+      - name: Jurnal paper trading (sinyal dihitung di server)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          JOURNAL_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data/journal.json
+        run: |
+          pip install --quiet numpy
+          python scripts/journal.py --data _site/data --prev-url "$JOURNAL_URL" || echo "::warning::Jurnal gagal dibuat"
+
       - name: Susun situs
         run: |
           cp index.html _site/

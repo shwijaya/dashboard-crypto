@@ -1,0 +1,349 @@
+"""Jurnal paper trading otomatis untuk Radar Kripto.
+
+Dijalankan oleh GitHub Actions setiap kali data diperbarui (tiap jam). Skrip membaca CSV candle yang
+sudah tutup di folder data, menghitung ulang sinyal dengan rumus yang sama persis dengan dashboard,
+lalu mencatat setiap sinyal BELI sejak tanggal mulai jurnal beserta hasilnya:
+
+- Skor dashboard (BTC dan ETH, 5 menit sampai 1 hari): sinyal BELI saat skor naik ke >= 65.
+  Masuk di harga buka candle berikutnya, stop loss dan target 1,5 ATR(14), ditutup paling lambat
+  di horizon terpanjang timeframe itu (sama dengan uji historis di kotak rekomendasi).
+- CCI 5 menit hasil riset: CCI(50) naik melewati -250,53 saat ATR(14) minimal 0,998% harga.
+  Masuk di harga tutup candle sinyal, target 2,4363 ATR, stop loss 7,4089 ATR, paling lambat 68 candle.
+
+Satu posisi pada satu waktu per aturan, aset dan timeframe. Return dihitung setelah biaya 0,075% per sisi.
+Jurnal dihitung ulang dari awal setiap kali dijalankan, jadi tidak butuh penyimpanan state.
+
+Notifikasi Telegram (opsional): isi secret TELEGRAM_BOT_TOKEN dan TELEGRAM_CHAT_ID di repo.
+Skrip membandingkan jurnal baru dengan jurnal yang sudah terbit di situs, lalu mengirim pesan untuk
+sinyal baru dan posisi yang baru selesai.
+
+Pemakaian:
+    python scripts/journal.py --data _site/data --prev-url https://<owner>.github.io/<repo>/data/journal.json
+"""
+import argparse
+import csv
+import glob
+import gzip
+import json
+import math
+import os
+import time
+import urllib.parse
+import urllib.request
+
+import numpy as np
+
+START = "2026-12-16"                       # awal paper trading
+FEE = 0.00075
+SYMBOLS = ["BTCUSDT", "ETHUSDT"]
+TFS = {"5m": (3e5, 72, "5 menit"), "15m": (9e5, 48, "15 menit"), "1h": (36e5, 48, "1 jam"),
+       "4h": (144e5, 42, "4 jam"), "1d": (864e5, 30, "1 hari")}   # ms per candle, batas waktu (candle), nama
+WARM = 3000                                # candle pemanasan sebelum tanggal mulai
+HI = 65
+CCI = dict(n=50, th=-250.53, gate=0.009979, tp=2.4363, sl=7.4089, hold=68)
+
+
+def ms_of(day):
+    return int(time.mktime(time.strptime(day, "%Y-%m-%d")) - time.timezone) * 1000
+
+
+def load(data, sym, iv, start_ms):
+    """Candle yang sudah tutup, cukup untuk pemanasan, sebagai float32 seperti di browser."""
+    ms = TFS[iv][0]
+    need = start_ms - WARM * ms
+    rows = []
+    for p in sorted(glob.glob(os.path.join(data, sym, iv, "*.csv.gz"))):
+        m = os.path.basename(p)[:7]
+        y, mo = int(m[:4]), int(m[5:7])
+        end = ms_of(f"{y + (mo == 12)}-{mo % 12 + 1:02d}-01")
+        if end < need:
+            continue
+        with gzip.open(p, "rt") as f:
+            next(f, None)
+            for line in f:
+                q = line.split(",")
+                rows.append((int(q[0]), float(q[1]), float(q[2]), float(q[3]), float(q[4])))
+    if not rows:
+        return None
+    a = np.array(sorted(set(rows)))
+    d = {"t": a[:, 0]}
+    for i, k in enumerate("ohlc", 1):
+        d[k] = a[:, i].astype(np.float32).astype(np.float64)
+    return d
+
+
+def score_series(c):
+    """Salinan langsung scoreSeries() di index.html."""
+    n = len(c)
+    out = np.full(n, np.nan)
+    k50, k200, k12, k26, k9 = 2 / 51, 2 / 201, 2 / 13, 2 / 27, 2 / 10
+    e50 = e200 = e12 = e26 = 0.0
+    sig = math.nan
+    s50 = s200 = s12 = s26 = sm = 0.0
+    mc = 0
+    g = ls = 0.0
+    rsi = math.nan
+    h_prev = math.nan
+    sum20 = sq20 = 0.0
+    e50h = [0.0] * 7
+    for i in range(n):
+        x = c[i]
+        if i < 50:
+            s50 += x
+            if i == 49:
+                e50 = s50 / 50
+        else:
+            e50 = x * k50 + e50 * (1 - k50)
+        if i < 200:
+            s200 += x
+            if i == 199:
+                e200 = s200 / 200
+        else:
+            e200 = x * k200 + e200 * (1 - k200)
+        if i < 12:
+            s12 += x
+            if i == 11:
+                e12 = s12 / 12
+        else:
+            e12 = x * k12 + e12 * (1 - k12)
+        if i < 26:
+            s26 += x
+            if i == 25:
+                e26 = s26 / 26
+        else:
+            e26 = x * k26 + e26 * (1 - k26)
+        hist = math.nan
+        if i >= 25:
+            m = e12 - e26
+            mc += 1
+            if mc <= 9:
+                sm += m
+                if mc == 9:
+                    sig = sm / 9
+            else:
+                sig = m * k9 + sig * (1 - k9)
+            if mc >= 9:
+                hist = m - sig
+        if i >= 1:
+            dlt = x - c[i - 1]
+            up, dn = max(dlt, 0.0), max(-dlt, 0.0)
+            if i <= 14:
+                g += up
+                ls += dn
+                if i == 14:
+                    g /= 14
+                    ls /= 14
+                    rsi = 100 if ls == 0 else 100 - 100 / (1 + g / ls)
+            else:
+                g = (g * 13 + up) / 14
+                ls = (ls * 13 + dn) / 14
+                rsi = 100 if ls == 0 else 100 - 100 / (1 + g / ls)
+        sum20 += x
+        sq20 += x * x
+        if i >= 20:
+            y = c[i - 20]
+            sum20 -= y
+            sq20 -= y * y
+        e50h[i % 7] = e50
+        if i >= 210 and hist == hist and h_prev == h_prev:
+            mid = sum20 / 20
+            sd = math.sqrt(max(0.0, sq20 / 20 - mid * mid))
+            up_b, lo_b = mid + 2 * sd, mid - 2 * sd
+            pb = (x - lo_b) / ((up_b - lo_b) or 1)
+            tr = ((x > e200) + (e50 > e200) + (e50 > e50h[(i - 6) % 7])) / 3 * 100
+            r = min(1, max(0, (70 - rsi) / 40)) * 100
+            mac = (50 if hist > 0 else 0) + (50 if hist > h_prev else 0)
+            bb = min(1, max(0, 1 - pb)) * 100
+            out[i] = 0.30 * tr + 0.25 * r + 0.25 * mac + 0.20 * bb
+        h_prev = hist
+    return out
+
+
+def atr_series(h, l, c, p=14):
+    n = len(c)
+    a = np.full(n, np.nan)
+    s = 0.0
+    for i in range(n):
+        tr = max(h[i] - l[i], abs(h[i] - c[i - 1]), abs(l[i] - c[i - 1])) if i else h[i] - l[i]
+        if i < p:
+            s += tr
+            if i == p - 1:
+                a[i] = s / p
+        else:
+            a[i] = (a[i - 1] * (p - 1) + tr) / p
+    return a
+
+
+def cci_series(h, l, c, p):
+    tp = (h + l + c) / 3
+    out = np.full(len(c), np.nan)
+    for i in range(p - 1, len(c)):
+        w = tp[i - p + 1:i + 1]
+        m = w.mean()
+        md = np.abs(w - m).mean()
+        out[i] = (tp[i] - m) / (0.015 * md) if md > 0 else 0.0
+    return out
+
+
+def follow(d, e, px, tp, sl, last, gap_ok):
+    """Ikuti posisi long dari candle e. Mengembalikan (status, indeks keluar, harga keluar)."""
+    n = len(d["c"])
+    for j in range(e, min(last, n - 1) + 1):
+        if d["l"][j] <= sl:
+            xp = d["o"][j] if gap_ok and j > e and d["o"][j] < sl else sl
+            return "SL", j, xp
+        if d["h"][j] >= tp:
+            return "TP", j, tp
+    if last <= n - 1:
+        return "waktu", last, d["c"][last]
+    return "terbuka", None, None
+
+
+def journal_for(d, sym, iv, start_ms):
+    ms, hold, name = TFS[iv]
+    t, o, c = d["t"], d["o"], d["c"]
+    n = len(c)
+    a = atr_series(d["h"], d["l"], c)
+    out = []
+    # skor dashboard
+    sc = score_series(c)
+    i = 1
+    while i < n:
+        if not (sc[i] >= HI and not (sc[i - 1] >= HI)) or a[i] != a[i] or t[i] + ms < start_ms:
+            i += 1
+            continue
+        rec = dict(id=f"skor-{sym}-{iv}-{int(t[i])}", rule="Skor dashboard", sym=sym[:3], tf=iv, tf_name=name,
+                   signal_t=int(t[i] + ms), score=round(float(sc[i]), 1))
+        e = i + 1
+        if e >= n:
+            rec.update(status="menunggu masuk")
+            out.append(rec)
+            break
+        px = round(float(o[e]), 2)
+        tp, sl = px + 1.5 * a[i], px - 1.5 * a[i]
+        last = e + hold - 1
+        st, j, xp = follow(d, e, px, tp, sl, last, True)
+        rec.update(entry=px, tp=round(tp, 2), sl=round(sl, 2), until_t=int(t[e] + hold * ms), status=st)
+        if j is not None:
+            rec.update(exit_t=int(t[j] + ms), exit=round(float(xp), 2), ret=round(float(xp / px - 1 - 2 * FEE), 6))
+            out.append(rec)
+            i = j + 1
+        else:
+            rec["last"] = round(float(c[-1]), 2)
+            rec["ret_now"] = round(float(c[-1] / px - 1 - 2 * FEE), 6)
+            out.append(rec)
+            break
+    # CCI 5 menit
+    if iv == "5m":
+        cc = cci_series(d["h"], d["l"], c, CCI["n"])
+        i = 1
+        while i < n:
+            if not (cc[i - 1] <= CCI["th"] < cc[i]) or a[i] != a[i] or a[i] / c[i] < CCI["gate"] or t[i] + ms < start_ms:
+                i += 1
+                continue
+            px = round(float(c[i]), 2)
+            tp, sl = px + CCI["tp"] * a[i], px - CCI["sl"] * a[i]
+            rec = dict(id=f"cci-{sym}-{int(t[i])}", rule="CCI 5 menit (riset)", sym=sym[:3], tf=iv, tf_name=name,
+                       signal_t=int(t[i] + ms), entry=px, tp=round(tp, 2), sl=round(sl, 2),
+                       until_t=int(t[i] + ms + CCI["hold"] * ms))
+            st, j, xp = follow(d, i + 1, px, tp, sl, i + CCI["hold"], False)
+            rec["status"] = st
+            if j is not None:
+                rec.update(exit_t=int(t[j] + ms), exit=round(float(xp), 2), ret=round(float(xp / px - 1 - 2 * FEE), 6))
+                out.append(rec)
+                i = j + 1
+            else:
+                rec["last"] = round(float(c[-1]), 2)
+                rec["ret_now"] = round(float(c[-1] / px - 1 - 2 * FEE), 6)
+                out.append(rec)
+                break
+    return out
+
+
+def summarize(trades):
+    groups = {}
+    for r in trades:
+        k = f'{r["rule"]}|{r["sym"]}|{r["tf"]}'
+        groups.setdefault(k, []).append(r)
+    rows = []
+    order = list(TFS)
+    key = lambda k: (k.split("|")[0] != "Skor dashboard", k.split("|")[1], order.index(k.split("|")[2]))
+    for k, rs in sorted(groups.items(), key=lambda kv: key(kv[0])):
+        done = [r["ret"] for r in rs if "ret" in r]
+        rows.append(dict(rule=rs[0]["rule"], sym=rs[0]["sym"], tf=rs[0]["tf"], tf_name=rs[0]["tf_name"],
+                         signals=len(rs), closed=len(done), open=sum(1 for r in rs if r["status"] == "terbuka"),
+                         win=round(sum(x > 0 for x in done) / len(done), 4) if done else None,
+                         avg=round(sum(done) / len(done), 6) if done else None,
+                         total=round(float(np.prod([1 + x for x in done]) - 1), 6) if done else None))
+    return rows
+
+
+def fmt_p(x):
+    return f"${x:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def fmt_t(ms):
+    return time.strftime("%d %b %H.%M WIB", time.gmtime(ms / 1000 + 7 * 3600))
+
+
+def notify(trades, prev, now):
+    tok, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+    if not tok or not chat:
+        return
+    old = {r["id"]: r for r in (prev or {}).get("trades", [])}
+    msgs = []
+    for r in trades:
+        o = old.get(r["id"])
+        fresh = prev is not None or now - r["signal_t"] < 2 * 3600e3
+        if o is None and fresh and r["status"] in ("terbuka", "menunggu masuk"):
+            lv = f'\nMasuk {fmt_p(r["entry"])} · target {fmt_p(r["tp"])} · stop loss {fmt_p(r["sl"])}' if "entry" in r else "\nHarga masuk menunggu candle berikutnya."
+            msgs.append(f'BELI {r["sym"]} {r["tf_name"]} ({r["rule"]})\nSinyal {fmt_t(r["signal_t"])}{lv}')
+        elif "ret" in r and (o is None or "ret" not in o) and (prev is not None):
+            how = {"TP": "kena target", "SL": "kena stop loss", "waktu": "ditutup karena batas waktu"}[r["status"]]
+            pr = f"{r['ret'] * 100:+.2f}".replace(".", ",")
+            msgs.append(f'SELESAI {r["sym"]} {r["tf_name"]} ({r["rule"]}): {how}, hasil {pr}% setelah biaya')
+    for m in msgs[:20]:
+        body = urllib.parse.urlencode({"chat_id": chat, "text": "Radar Kripto · " + m}).encode()
+        try:
+            urllib.request.urlopen(f"https://api.telegram.org/bot{tok}/sendMessage", body, timeout=20).read()
+        except Exception as e:
+            print("Telegram gagal:", e)
+    print(f"notifikasi: {len(msgs)}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default="_site/data")
+    ap.add_argument("--prev-url")
+    ap.add_argument("--start", default=START)
+    a = ap.parse_args()
+    start_ms = ms_of(a.start)
+    now = int(time.time() * 1000)
+    trades = []
+    for sym in SYMBOLS:
+        for iv in TFS:
+            d = load(a.data, sym, iv, start_ms)
+            if d is not None and len(d["c"]) > 260:
+                trades += journal_for(d, sym, iv, start_ms)
+    trades.sort(key=lambda r: r["signal_t"], reverse=True)
+    out = dict(version=1, generated=now, start=a.start, fee=FEE, hi=HI, trades=trades, summary=summarize(trades))
+    prev = None
+    if a.prev_url:
+        try:
+            with urllib.request.urlopen(a.prev_url, timeout=30) as f:
+                prev = json.load(f)
+        except Exception as e:
+            print("Jurnal lama tidak terbaca:", e)
+    notify(trades, prev, now)
+    with open(os.path.join(a.data, "journal.json"), "w") as f:
+        json.dump(out, f, separators=(",", ":"))
+    with open(os.path.join(a.data, "journal.csv"), "w", newline="") as f:
+        cols = ["id", "rule", "sym", "tf", "signal_t", "score", "entry", "tp", "sl", "until_t", "status", "exit_t", "exit", "ret", "ret_now"]
+        w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(trades)
+    print(f"jurnal: {len(trades)} sinyal sejak {a.start}")
+
+
+if __name__ == "__main__":
+    main()
