@@ -363,8 +363,9 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
 .reco.buy{border-color:var(--mint)}.reco.sell{border-color:var(--rose)}.reco.hold{border-color:var(--sun)}
 .reco .rh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
 .reco b.t{font-size:16px}
-.reco .rnote{margin:10px 0 0;padding:8px 10px;border-radius:8px;font-size:12.5px;line-height:1.45;color:var(--mute);background:var(--bg3)}
-.reco .rnote b{display:block;color:var(--ink);margin-bottom:2px}.reco .rnote.bad b{color:var(--sun)}
+#rnote:empty{display:none}
+.rnote{margin:16px 0 0;max-width:760px;padding:10px 14px;border-radius:10px;border-left:3px solid var(--line);font-size:14px;line-height:1.5;color:var(--mute);background:var(--bg3)}
+.rnote b{color:var(--ink);margin-right:4px}.rnote.bad{border-left-color:var(--sun)}.rnote.bad b{color:var(--sun)}
 .reco .since{font-size:12px;color:var(--mute);text-align:right;line-height:1.3}
 .reco div{display:flex;justify-content:space-between;gap:14px;padding:3px 0}
 .reco div span{color:var(--mute)}
@@ -392,6 +393,7 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
       <div class="seg" id="segA" aria-label="Pilih aset"></div>
       <div class="seg" id="segT" aria-label="Pilih timeframe"></div>
       <div class="dhead"><h2 id="dname">Grafik</h2><span id="dsig"></span><span id="dmeta"></span></div>
+      <div id="rnote"></div>
     </div>
     <div id="reco" class="reco" hidden></div>
   </div>
@@ -1013,7 +1015,7 @@ function renderDetail(){
     <div class="lv"><span>Rata-rata gerak harga per candle (ATR)</span><b class="num">${fmtP(A)} (${pct(A/c)})</b></div>`;
   $('plan').innerHTML=ctx+P;
   const LV=levels(R,s);state.lv=LV;
-  const sn=sinceOf(X,s);$('reco').hidden=false;$('reco').className='reco '+SIGCLS[s];$('reco').innerHTML=`<div class="rh"><b class="t ${SIGCLS[s]}">${RECO_T[s]}</b>${sn?`<span class="since num" title="Waktu tutup candle pertama dengan sinyal ini">sejak ${esc(fmtHM(sn.t))}<br>${sn.k} candle ${esc(tf.name)}</span>`:''}</div>`+LV.rows.map(([k,v])=>`<div><span>${k}</span><b class="num">${v}</b></div>`).join('')+ruleNote(X,tf);
+  const sn=sinceOf(X,s);$('reco').hidden=false;$('reco').className='reco '+SIGCLS[s];$('reco').innerHTML=`<div class="rh"><b class="t ${SIGCLS[s]}">${RECO_T[s]}</b>${sn?`<span class="since num" title="Waktu tutup candle pertama dengan sinyal ini">sejak ${esc(fmtHM(sn.t))}<br>${sn.k} candle ${esc(tf.name)}</span>`:''}</div>`+LV.rows.map(([k,v])=>`<div><span>${k}</span><b class="num">${v}</b></div>`).join('');$('rnote').innerHTML=ruleNote(X,tf);
   const B=backtest(X,cfg,tf.hz);X.events=B.events;
   const mid=tf.hz[1],sim=similar(X,R.score,mid.n),bb=B.out.find(o=>o.s==='BUY'&&o.j===1),bs=B.out.find(o=>o.s==='SELL'&&o.j===1);
   $('prob').innerHTML=`
