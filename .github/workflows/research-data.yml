@@ -1,4 +1,4 @@
-name: Salin data ETH untuk riset
+name: Salin data ETH dan BTC untuk riset
 
 on:
   push:
@@ -23,10 +23,12 @@ jobs:
           import json,os,sys,urllib.request
           base=sys.argv[1];man=json.load(open('manifest.json'))
           n=0
-          for iv in ['5m','15m','1h','4h']:
-              for m,_,_ in man['symbols']['ETHUSDT'][iv]['months']:
-                  p=f'research/data/ETHUSDT/{iv}/{m}.csv.gz';os.makedirs(os.path.dirname(p),exist_ok=True)
-                  urllib.request.urlretrieve(f'{base}/ETHUSDT/{iv}/{m}.csv.gz',p);n+=1
+          for sym in ['ETHUSDT','BTCUSDT']:
+              for iv in ['5m','15m','1h','4h','1d']:
+                  if iv not in man['symbols'][sym]: continue
+                  for m,_,_ in man['symbols'][sym][iv]['months']:
+                      p=f'research/data/{sym}/{iv}/{m}.csv.gz';os.makedirs(os.path.dirname(p),exist_ok=True)
+                      urllib.request.urlretrieve(f'{base}/{sym}/{iv}/{m}.csv.gz',p);n+=1
           print('file:',n)
           PY
           mv manifest.json research/data/manifest.json
@@ -36,5 +38,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f research/data
-          git commit -m "Data ETH 5m, 15m, 1h, 4h untuk riset [skip ci]"
+          git commit -m "Data ETH dan BTC 5m sampai 1d untuk riset [skip ci]" || echo "tidak ada perubahan"
           git push
