@@ -321,14 +321,22 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
 .meter b{position:absolute;top:-3px;width:4px;height:12px;border-radius:2px;background:var(--ink)}
 .meter:before,.meter:after{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--dusk)}
 .meter:before{left:var(--lo,35%)}.meter:after{left:var(--hi,65%)}
-.fg{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:14px;padding:18px}
+.fg{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:14px;padding:18px;align-self:stretch;display:flex;flex-direction:column}
+.fg h4{font-family:Inter,sans-serif;font-size:13px;font-weight:600;color:var(--ink);margin:18px 0 8px;display:flex;justify-content:space-between;gap:8px}
+.fg h4 span{font-weight:400;color:var(--mute)}
+#fgweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end}
+#fgweek .c{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+#fgweek .v{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+#fgweek .b{width:100%;max-width:28px;height:64px;background:var(--bg3);border-radius:4px;display:flex;align-items:flex-end;overflow:hidden}
+#fgweek .b i{display:block;width:100%;min-height:3px;border-radius:4px 4px 0 0}
+#fgweek .d{font-size:11px;color:var(--mute);white-space:nowrap}
+#fgweek .c.now .d{color:var(--ink);font-weight:600}
+#fgline{width:100%;height:auto;display:block}
 .fg h3{font-size:14px;font-weight:500;color:var(--mute);font-family:Inter,sans-serif}
 #fgsvg{width:100%;max-width:240px;height:auto;display:block;margin:4px auto 0}
 #fglabel{font-size:14px;color:var(--mute);text-align:center;margin-top:4px}
-#fghist{display:flex;align-items:flex-end;gap:2px;height:40px;margin-top:12px}
-#fghist i{flex:1;border-radius:2px 2px 0 0;min-height:2px;max-width:24px}
 .fgnote{font-size:12px;color:var(--mute);margin-top:4px;display:flex;justify-content:space-between}
-.fgx{font-size:13px;color:var(--mute);margin:10px 0 0}
+.fgx{font-size:13px;color:var(--mute);margin:auto 0 0;padding-top:12px}
 </style>
 <main>
 <section class="wrap hero">
@@ -340,7 +348,10 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
       <h3>Fear &amp; Greed Index</h3>
       <svg id="fgsvg" viewBox="0 0 300 172" role="img" aria-label="Gauge Fear and Greed"></svg>
       <div id="fglabel">Belum ada data</div>
-      <div id="fghist" aria-label="Riwayat Fear and Greed"></div>
+      <h4>7 hari terakhir <span id="fgwk"></span></h4>
+      <div id="fgweek" aria-label="Fear and Greed 7 hari terakhir"></div>
+      <h4>30 hari terakhir <span id="fgmo"></span></h4>
+      <svg id="fgline" viewBox="0 0 320 118" role="img" aria-label="Grafik Fear and Greed 30 hari terakhir"></svg>
       <div class="fgnote"><span id="fgh0">Riwayat</span><span>terbaru</span></div>
       <p class="fgx">Suasana pasar: 32 ke bawah takut, 72 ke atas serakah. Hanya catatan, tidak masuk skor.</p>
     </div>
@@ -471,7 +482,7 @@ th{font-weight:500;color:var(--mute);font-size:13px}
 <style>
 .jn{padding-block:24px 12px}
 .jn h3{font-size:24px;margin-bottom:6px}
-.jn>p{color:var(--mute);margin:0 0 16px;max-width:820px}
+.jn>p{color:var(--mute);margin:0 0 16px}
 .jn h4{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:600;font-size:18px;margin:26px 0 8px}
 .jn .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg3);color:var(--mute);white-space:nowrap}
 .jn .tag.TP{color:var(--mint)}.jn .tag.SL{color:var(--rose)}.jn .tag.terbuka{color:var(--acc)}
@@ -916,8 +927,24 @@ function renderFG(){
     $('fglabel').textContent=fgName(f.v)+' · '+f.src+', '+fmtT(f.at);
   }
   const h=state.fg&&state.fg.hist?state.fg.hist:fgHistory();
-  $('fghist').innerHTML=h.slice(-30).map(d=>`<i title="${esc(d.d)}: ${d.v}" style="height:${d.v}%;background:${fgCol(d.v)}"></i>`).join('');
-  $('fgh0').textContent=h.length?(state.fg&&state.fg.hist?`30 hari terakhir dari ${state.fg.src}`:`${h.length} hari tersimpan, mulai ${h[Math.max(0,h.length-30)].d}`):'Angka yang tersimpan di browser ini';
+  const dt=d=>new Date(d+'T00:00:00Z'),dn=d=>dt(d).toLocaleDateString('id-ID',{weekday:'short',timeZone:'UTC'}),dm=d=>dt(d).toLocaleDateString('id-ID',{day:'numeric',month:'short',timeZone:'UTC'});
+  const avg=a=>a.length?Math.round(a.reduce((p,x)=>p+x.v,0)/a.length):null;
+  const w=h.slice(-7),wp=h.slice(-14,-7);
+  $('fgweek').innerHTML=w.length?w.map((d,i)=>`<div class="c${i===w.length-1?' now':''}" title="${esc(dm(d.d))}: ${d.v} (${esc(fgName(d.v))})"><span class="v" style="color:${fgCol(d.v)}">${d.v}</span><span class="b"><i style="height:${Math.max(4,d.v)}%;background:${fgCol(d.v)}"></i></span><span class="d">${esc(dn(d.d))} ${dt(d.d).getUTCDate()}</span></div>`).join(''):'<p class="fgx">Belum ada riwayat.</p>';
+  const aw=avg(w),ap=avg(wp);
+  $('fgwk').textContent=aw==null?'':`rata-rata ${aw}`+(ap==null?'':`, minggu lalu ${ap}`);
+  const m=h.slice(-30);let L='';
+  if(m.length>1){const W=320,H=118,pl=26,pr=6,pt=8,pb=20,lo=Math.max(0,Math.floor((Math.min(...m.map(d=>d.v))-6)/10)*10),hi=Math.min(100,Math.ceil((Math.max(...m.map(d=>d.v))+6)/10)*10);
+    const X=i=>pl+i*(W-pl-pr)/(m.length-1),Y=v=>pt+(hi-v)*(H-pt-pb)/(hi-lo||1),st=hi-lo>40?20:10;
+    for(const [a,b,c] of [[0,32,'#e8566f'],[72,100,'#2fb383']]){const y0=Y(Math.min(hi,b)),y1=Y(Math.max(lo,a));if(y1>y0)L+=`<rect x="${pl}" y="${y0}" width="${W-pl-pr}" height="${y1-y0}" fill="${c}" opacity=".08"/>`}
+    for(let v=lo;v<=hi;v+=st)L+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/><text x="${pl-5}" y="${Y(v)+4}" font-size="10" text-anchor="end" style="fill:var(--mute)">${v}</text>`;
+    L+=`<polyline points="${m.map((d,i)=>X(i)+','+Y(d.v)).join(' ')}" fill="none" style="stroke:var(--ink)" stroke-width="1.6" stroke-linejoin="round"/>`;
+    L+=m.map((d,i)=>`<circle cx="${X(i)}" cy="${Y(d.v)}" r="${i>=m.length-7?3.2:2.2}" fill="${fgCol(d.v)}"><title>${esc(dm(d.d))}: ${d.v} (${esc(fgName(d.v))})</title></circle>`).join('');
+    L+=`<text x="${pl}" y="${H-4}" font-size="10" style="fill:var(--mute)">${esc(dm(m[0].d))}</text><text x="${W-pr}" y="${H-4}" font-size="10" text-anchor="end" style="fill:var(--mute)">${esc(dm(m.at(-1).d))}</text>`;
+    const mn=m.reduce((a,b)=>b.v<a.v?b:a),mx=m.reduce((a,b)=>b.v>a.v?b:a);$('fgmo').textContent=`terendah ${mn.v}, tertinggi ${mx.v}`}
+  else $('fgmo').textContent='';
+  $('fgline').innerHTML=L;$('fgline').style.display=L?'':'none';
+  $('fgh0').textContent=h.length?(state.fg&&state.fg.hist?`Sumber: ${state.fg.src}`:`${h.length} hari tersimpan di browser ini`):'Angka yang tersimpan di browser ini';
   $('fgsvg').innerHTML=g+'<text x="22" y="170" font-size="12" style="fill:var(--mute)">0 takut</text><text x="278" y="170" font-size="12" style="fill:var(--mute)" text-anchor="end">serakah 100</text>';
 }
 const lastRow=A=>{if(!A)return null;for(let i=A.rows.length-1;i>=0;i--)if(A.rows[i])return A.rows[i];return null};
