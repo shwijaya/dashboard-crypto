@@ -41,6 +41,8 @@ TFS = {"5m": (3e5, 72, "5 menit"), "15m": (9e5, 48, "15 menit"), "1h": (36e5, 48
 WARM = 3000                                # candle pemanasan sebelum tanggal mulai
 HI = 65
 CCI = dict(n=50, th=-250.53, gate=0.009979, tp=2.4363, sl=7.4089, hold=68)
+OBP = dict(len=5, disp=1.5)               # sama dengan OBP di index.html
+OB_RULE = dict(buf=0.1, rr=2.0)           # stop loss 0,1 ATR di bawah zona, target 2 kali risiko
 
 
 def ms_of(day):
@@ -185,6 +187,78 @@ def cci_series(h, l, c, p):
     return out
 
 
+def bull_ob_zones(d, a):
+    """Zona Extreme Order Block beli, salinan logika extremeOB() di index.html.
+    Mengembalikan daftar (at, top, bot): zona dikenali saat candle `at` tutup."""
+    import numpy as np
+    h, l, o, c = d["h"], d["l"], d["o"], d["c"]
+    n, L = len(c), OBP["len"]
+    if n < 4 * L:
+        return []
+    w = 2 * L + 1
+    win_h = np.lib.stride_tricks.sliding_window_view(h, w)
+    win_l = np.lib.stride_tricks.sliding_window_view(l, w)
+    ph = np.zeros(n, bool)
+    pl = np.zeros(n, bool)
+    ctr = slice(L, n - L)
+    ph[ctr] = (h[ctr] > win_h[:, :L].max(1)) & (h[ctr] >= win_h[:, L + 1:].max(1))
+    pl[ctr] = (l[ctr] < win_l[:, :L].min(1)) & (l[ctr] <= win_l[:, L + 1:].min(1))
+    zones = []
+    sh = None                              # [indeks pivot, nilai, sudah dipakai]
+    for i in range(L, n):
+        p = i - L
+        if p >= L and ph[p]:
+            sh = [p, h[p], False]
+        if a[i] != a[i]:
+            continue
+        if sh is not None and not sh[2] and c[i] > sh[1]:
+            sh[2] = True
+            m = sh[0] + int(np.argmin(l[sh[0]:i + 1]))
+            if c[i] - l[m] >= OBP["disp"] * a[i]:
+                k = m
+                while k > max(0, m - 2 * L) and not (c[k] < o[k]):
+                    k -= 1
+                if not (c[k] < o[k]):
+                    k = m
+                zones.append((i, float(h[k]), float(l[k])))
+    return zones
+
+
+def ob_trades(d, a, hold, start_i=0):
+    """Aturan beli Order Block: sentuhan pertama zona beli yang candle-nya tidak tutup di bawah zona.
+    Masuk di open candle berikutnya, stop loss di bawah zona, target 2 kali risiko, batas waktu `hold` candle.
+    Mengembalikan daftar (i_sinyal, top, bot, entry, tp, sl, status, j_keluar, harga_keluar)."""
+    import heapq
+    zones = bull_ob_zones(d, a)
+    h, l, o, c = d["h"], d["l"], d["o"], d["c"]
+    n = len(c)
+    heap, zi, out, busy_until = [], 0, [], -1
+    for i in range(n):
+        touched = []
+        while heap and -heap[0][0] >= l[i]:
+            _, bot, at = heapq.heappop(heap)
+            touched.append((bot, -_))
+        while zi < len(zones) and zones[zi][0] <= i:
+            at, top, bot = zones[zi]
+            heapq.heappush(heap, (-top, bot, at))
+            zi += 1
+        live = [(bot, top) for bot, top in touched if c[i] >= bot]
+        if not live or i <= busy_until or i < start_i or i + 1 >= n or a[i] != a[i]:
+            continue
+        bot, top = max(live)
+        px = round(float(o[i + 1]), 2)
+        sl = bot - OB_RULE["buf"] * a[i]
+        if px <= sl:
+            continue
+        tp = px + OB_RULE["rr"] * (px - sl)
+        st, j, xp = follow(d, i + 1, px, tp, sl, i + hold, True)
+        out.append((i, top, bot, px, tp, sl, st, j, xp))
+        if j is None:
+            break
+        busy_until = j
+    return out
+
+
 def follow(d, e, px, tp, sl, last, gap_ok):
     """Ikuti posisi long dari candle e. Mengembalikan (status, indeks keluar, harga keluar)."""
     n = len(d["c"])
@@ -257,6 +331,19 @@ def journal_for(d, sym, iv, start_ms):
                 rec["ret_now"] = round(float(c[-1] / px - 1 - 2 * FEE), 6)
                 out.append(rec)
                 break
+    # Extreme Order Block (beli)
+    for i, top, bot, px, tp, sl, st, j, xp in ob_trades(d, a, hold):
+        if t[i] + ms < start_ms:
+            continue
+        rec = dict(id=f"ob-{sym}-{iv}-{int(t[i])}", rule="Order Block ekstrem", sym=sym[:3], tf=iv, tf_name=name,
+                   signal_t=int(t[i] + ms), zone=[round(bot, 2), round(top, 2)], entry=px, tp=round(tp, 2),
+                   sl=round(sl, 2), until_t=int(t[i] + ms + hold * ms), status=st)
+        if j is not None:
+            rec.update(exit_t=int(t[j] + ms), exit=round(float(xp), 2), ret=round(float(xp / px - 1 - 2 * FEE), 6))
+        else:
+            rec["last"] = round(float(c[-1]), 2)
+            rec["ret_now"] = round(float(c[-1] / px - 1 - 2 * FEE), 6)
+        out.append(rec)
     return out
 
 
@@ -267,7 +354,8 @@ def summarize(trades):
         groups.setdefault(k, []).append(r)
     rows = []
     order = list(TFS)
-    key = lambda k: (k.split("|")[0] != "Skor dashboard", k.split("|")[1], order.index(k.split("|")[2]))
+    rules = ["Skor dashboard", "Order Block ekstrem", "CCI 5 menit (riset)"]
+    key = lambda k: (rules.index(k.split("|")[0]) if k.split("|")[0] in rules else 9, k.split("|")[1], order.index(k.split("|")[2]))
     for k, rs in sorted(groups.items(), key=lambda kv: key(kv[0])):
         done = [r["ret"] for r in rs if "ret" in r]
         rows.append(dict(rule=rs[0]["rule"], sym=rs[0]["sym"], tf=rs[0]["tf"], tf_name=rs[0]["tf_name"],

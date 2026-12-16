@@ -225,7 +225,7 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
   <p>Kotak bergaris putus di bagian paling bawah kartu BTC dan ETH adalah sinyal Commodity Channel Index dari riset pengujian indikator TradingView. Sinyal beli muncul kalau CCI(50) grafik 5 menit naik melewati −251 saat pasar sedang bergejolak, yaitu ATR(14) minimal 1% dari harga. Setelah itu targetnya 2,4 kali ATR di atas harga masuk, stop loss 7,4 kali ATR di bawahnya, dan posisi ditutup paling lambat 68 candle (5 jam 40 menit) kemudian. Parameter ini dicari di data ETH 2017 sampai 2022. Di data 2025 sampai 2026 hasilnya 12 transaksi dengan 10 untung, tapi jumlah itu terlalu sedikit untuk dijadikan pegangan. Anggap sinyal ini bahan paper trading, bukan perintah beli.</p>
   <p>Saat sinyal aktif, kotaknya berbingkai hijau dan berisi jam mulai, harga masuk, target, stop loss, dan jam paling lambat posisi ditutup. Saat tidak aktif, kotak ini menampilkan nilai CCI sekarang, volatilitas dibanding syaratnya, dan sinyal terakhir beserta hasilnya. Parameter ini dituning untuk ETH, jadi untuk BTC hanya sebagai pembanding.</p>
   <h4 id="h-jurnal">Jurnal paper trading</h4>
-  <p>Bagian <b>Jurnal paper trading</b> di bawah halaman mencatat setiap sinyal BELI sejak 16 Desember 2026 untuk BTC dan ETH di lima timeframe, ditambah sinyal CCI 5 menit. Server GitHub menghitung ulang sinyal itu setiap jam dari candle yang sudah tutup, dengan rumus yang sama persis dengan dashboard, jadi catatan tetap berjalan walaupun dashboard tidak dibuka. Setiap posisi diikuti sampai kena target, stop loss atau batas waktu, lalu hasilnya dicatat setelah biaya.</p>
+  <p>Bagian <b>Jurnal paper trading</b> di bawah halaman mencatat setiap sinyal BELI sejak 16 Desember 2026 untuk BTC dan ETH di lima timeframe dari dua aturan, yaitu skor dashboard dan sentuhan pertama zona Order Block ekstrem beli, ditambah sinyal CCI 5 menit. Aturan Order Block dan hasil uji historisnya dijelaskan di kartu tersendiri di dalam jurnal. Server GitHub menghitung ulang sinyal itu setiap jam dari candle yang sudah tutup, dengan rumus yang sama persis dengan dashboard, jadi catatan tetap berjalan walaupun dashboard tidak dibuka. Setiap posisi diikuti sampai kena target, stop loss atau batas waktu, lalu hasilnya dicatat setelah biaya.</p>
   <p>Aturannya tidak diubah selama jurnal berjalan. Karena itu jurnal menjadi ukuran jujur untuk hasil ke depan, berbeda dengan hit rate yang dihitung dari data lama. Tunggu minimal 30 transaksi selesai per aturan sebelum menarik kesimpulan. Jurnal tampil dengan jeda sampai sekitar satu jam, dan file jurnal ikut terbit di situs publik.</p>
   <p>Notifikasi Telegram bisa diaktifkan dengan menambahkan secret <b>TELEGRAM_BOT_TOKEN</b> dan <b>TELEGRAM_CHAT_ID</b> di pengaturan repo GitHub (Settings, Secrets and variables, Actions). Server lalu mengirim pesan untuk setiap sinyal baru dan posisi yang selesai, juga saat browser tertutup.</p>
 
@@ -488,12 +488,21 @@ th{font-weight:500;color:var(--mute);font-size:13px}
 .jn .tag.TP{color:var(--mint)}.jn .tag.SL{color:var(--rose)}.jn .tag.terbuka{color:var(--acc)}
 .jn .pos{color:var(--mint)}.jn .neg{color:var(--rose)}
 .jn .more{margin-top:10px}
+.jn .prob{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.jn .prob{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.jn .prob{grid-template-columns:minmax(0,1fr)}}
+.jn .jnx{color:var(--mute);margin:0 0 10px;font-size:14px}
+.jn #jnobx{margin-top:10px}
 .jn th.l,.jn td.l{text-align:left}
 </style>
 <section class="wrap jn" id="jn">
   <h3>Jurnal paper trading</h3>
   <p id="jnintro">Memuat jurnal…</p>
   <div class="prob" id="jnprob"></div>
+  <h4>Order Block ekstrem: aturan dan uji historis</h4>
+  <p class="jnx">Aturan beli: harga menyentuh zona Order Block beli untuk pertama kali dan candle itu tidak tutup di bawah zona. Masuk di harga buka candle berikutnya, stop loss 0,1 ATR di bawah batas bawah zona, target dua kali jarak ke stop loss, dan posisi ditutup paling lambat di batas waktu yang sama dengan aturan skor. Zona dihitung dengan cara yang sama persis dengan Fitur 2 di grafik.</p>
+  <div class="scroll"><table id="jnob"><thead><tr><th class="l">Aset</th><th class="l">Timeframe</th><th>Transaksi</th><th>Menang</th><th>Rata-rata</th><th>2025 sampai sekarang</th><th>12 bulan terakhir</th></tr></thead><tbody></tbody></table></div>
+  <p class="jnx" id="jnobx"></p>
   <h4>Ringkasan per aturan</h4>
   <div class="scroll"><table id="jnsum"><thead><tr><th>Aturan</th><th class="l">Aset</th><th class="l">Timeframe</th><th>Sinyal</th><th>Selesai</th><th>Terbuka</th><th>Menang</th><th>Rata-rata</th><th>Total majemuk</th></tr></thead><tbody></tbody></table></div>
   <h4>Transaksi terbaru</h4>
@@ -1344,6 +1353,9 @@ renderFG();renderSeg();
 let started=false;
 /* ---------- jurnal paper trading (dihitung server tiap jam, lihat scripts/journal.py) ---------- */
 const JN={d:null,all:false,at:0};
+/* Uji historis aturan beli Order Block ekstrem (scripts/journal.py: ob_trades), Agu 2017 sampai 16 Des 2026, setelah biaya 0,075% per sisi.
+   Per aset|timeframe: [jumlah transaksi, menang, rata-rata] untuk semua data, 2025-2026, dan 12 bulan terakhir. */
+const OB_BT={"BTC|5m":{"all":[17264,0.3022,-0.001563],"test":[3807,0.2656,-0.001599],"y1":[1887,0.2629,-0.001572]},"BTC|15m":{"all":[5751,0.3405,-0.001416],"test":[1255,0.3315,-0.001476],"y1":[623,0.3194,-0.001338]},"BTC|1h":{"all":[1372,0.3294,-0.002571],"test":[306,0.3725,-0.00109],"y1":[157,0.3439,-0.002253]},"BTC|4h":{"all":[375,0.36,0.001477],"test":[87,0.2874,-0.001653],"y1":[45,0.3111,-0.002611]},"BTC|1d":{"all":[59,0.2712,-0.013964],"test":[16,0.125,-0.036176],"y1":[9,0.0,-0.042266]},"ETH|5m":{"all":[17121,0.3237,-0.001535],"test":[3680,0.3133,-0.001531],"y1":[1840,0.3092,-0.001573]},"ETH|15m":{"all":[5785,0.3364,-0.001723],"test":[1239,0.3374,-0.001553],"y1":[613,0.3197,-0.001768]},"ETH|1h":{"all":[1426,0.3177,-0.002865],"test":[297,0.3232,-0.001982],"y1":[148,0.3243,-0.001886]},"ETH|4h":{"all":[361,0.3324,0.0008],"test":[81,0.284,-0.004478],"y1":[38,0.2368,-0.008117]},"ETH|1d":{"all":[59,0.3559,-0.012182],"test":[16,0.25,-0.032412],"y1":[8,0.375,0.008849]}};
 async function loadJournal(force){if(!force&&Date.now()-JN.at<10*6e4)return;JN.at=Date.now();
   try{const r=await fetch('data/journal.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);JN.d=await r.json()}
   catch(e){$('jnintro').textContent='Jurnal belum tersedia. Jurnal dibuat oleh GitHub Actions setiap jam dan baru muncul setelah situs diperbarui.';return}
@@ -1352,8 +1364,8 @@ function renderJournal(){const j=JN.d;if(!j)return;const T=j.trades||[],done=T.f
   const sp=x=>x==null?'-':`<span class="${x>0?'pos':x<0?'neg':''}">${spct(x,2)}</span>`;
   $('jnintro').innerHTML=`Setiap sinyal BELI sejak ${esc(new Date(j.start+'T00:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}))} dicatat otomatis oleh server, lalu diikuti sampai kena target, stop loss atau batas waktu. Hasil sudah dipotong biaya ${pct(j.fee,3)} per sisi. Aturan tidak diubah selama jurnal berjalan, jadi angka ini menguji sinyal ke depan, bukan ke belakang. Diperbarui ${esc(fmtHM(j.generated))}; jeda sampai sekitar satu jam.`;
   const sm=a=>a.length?a.reduce((p,r)=>p+r.ret,0)/a.length:null,win=a=>a.length?a.filter(r=>r.ret>0).length/a.length:null;
-  const sk=done.filter(r=>r.rule==='Skor dashboard'),cc=done.filter(r=>r.rule!=='Skor dashboard');
-  $('jnprob').innerHTML=[['Skor dashboard',sk],['CCI 5 menit (riset)',cc]].map(([k,a])=>`<div class="pc"><div class="k">${k}</div><div class="big num">${a.length?sp(sm(a)):'-'}</div><div class="s">rata-rata per transaksi dari ${a.length} yang selesai${a.length?`, menang ${pct(win(a),0)}`:''}</div></div>`).join('')
+  const sk=done.filter(r=>r.rule==='Skor dashboard'),ob=done.filter(r=>r.rule==='Order Block ekstrem'),cc=done.filter(r=>r.rule==='CCI 5 menit (riset)');
+  $('jnprob').innerHTML=[['Skor dashboard',sk],['Order Block ekstrem',ob],['CCI 5 menit (riset)',cc]].map(([k,a])=>`<div class="pc"><div class="k">${k}</div><div class="big num">${a.length?sp(sm(a)):'-'}</div><div class="s">rata-rata per transaksi dari ${a.length} yang selesai${a.length?`, menang ${pct(win(a),0)}`:''}</div></div>`).join('')
     +`<div class="pc"><div class="k">Posisi terbuka</div><div class="big num">${open.length}</div><div class="s">${open.length?open.map(r=>`${r.sym} ${esc(r.tf_name)} ${sp(r.ret_now)}`).join(' · '):'tidak ada'}</div></div>`;
   const S=j.summary||[];
   $('jnsum').tBodies[0].innerHTML=S.length?S.map(s=>`<tr><td>${esc(s.rule)}</td><td class="l">${s.sym}</td><td class="l">${esc(s.tf_name)}</td><td class="num">${s.signals}</td><td class="num">${s.closed}</td><td class="num">${s.open}</td><td class="num">${s.win==null?'-':pct(s.win,0)}</td><td class="num">${sp(s.avg)}</td><td class="num">${sp(s.total)}</td></tr>`).join(''):'<tr><td colspan="9">Belum ada sinyal sejak jurnal dimulai.</td></tr>';
@@ -1361,6 +1373,12 @@ function renderJournal(){const j=JN.d;if(!j)return;const T=j.trades||[],done=T.f
   $('jntab').tBodies[0].innerHTML=rows.length?rows.map(r=>`<tr><td class="num">${esc(fmtHM(r.signal_t))}</td><td class="l">${esc(r.rule)}</td><td class="l">${r.sym} · ${esc(r.tf_name)}</td><td class="num">${r.entry!=null?fmtP(r.entry):'-'}</td><td class="num">${r.tp!=null?fmtP(r.tp)+' / '+fmtP(r.sl):'-'}</td><td><span class="tag ${r.status==='menunggu masuk'?'':esc(r.status)}">${ST[r.status]||esc(r.status)}</span></td><td class="num">${r.exit_t?esc(fmtHM(r.exit_t)):'-'}</td><td class="num">${r.ret!=null?sp(r.ret):r.ret_now!=null?sp(r.ret_now)+' <span class="tag">berjalan</span>':'-'}</td></tr>`).join(''):'<tr><td colspan="8">Belum ada transaksi.</td></tr>';
   $('jnmore').hidden=T.length<=25;$('jnmore').textContent=JN.all?'Tampilkan 25 terbaru':`Tampilkan semua (${T.length})`}
 $('jnmore').onclick=()=>{JN.all=!JN.all;renderJournal()};
+function renderOBBT(){const sp=x=>x==null?'-':`<span class="${x>0?'pos':x<0?'neg':''}">${spct(x,2)}</span>`,f=a=>a[0]?`${sp(a[2])} <span class="tag">${a[0]} trx, ${pct(a[1],0)}</span>`:'-';
+  const nm={'5m':'5 menit','15m':'15 menit','1h':'1 jam','4h':'4 jam','1d':'1 hari'};
+  $('jnob').tBodies[0].innerHTML=Object.entries(OB_BT).map(([k,v])=>{const [s,tf]=k.split('|');return `<tr><td class="l">${s}</td><td class="l">${nm[tf]}</td><td class="num">${v.all[0].toLocaleString('id-ID')}</td><td class="num">${pct(v.all[1],0)}</td><td class="num">${sp(v.all[2])}</td><td class="num">${f(v.test)}</td><td class="num">${f(v.y1)}</td></tr>`}).join('');
+  const neg=Object.values(OB_BT).filter(v=>v.test[2]<0).length,tot=Object.keys(OB_BT).length;
+  $('jnobx').innerHTML=`<b>Kesimpulan:</b> aturan ini kena target hanya sekitar 25 sampai 31% dari transaksi, sedikit di bawah titik impas rasio 1:2 setelah biaya. Di 2025 sampai sekarang rata-ratanya negatif di ${neg} dari ${tot} kombinasi aset dan timeframe. Hasil positif hanya muncul di 4 jam untuk seluruh data, dan hilang di dua tahun terakhir. Zona Order Block lebih berguna sebagai peta area harga penting daripada sebagai sinyal beli tunggal. Jurnal mencatatnya supaya hasil ke depan bisa dinilai sendiri.`}
+renderOBBT();
 function startApp(){if(started)return;started=true;setInterval(tick,1000);loadJournal(true);setInterval(()=>loadJournal(false),6e4);
 if($('key').value||$('src').value!=='fca')update(false);else{state.autoSet=true;openPanel('setp');$('stamp').innerHTML='Isi sumber data di Pengaturan, lalu tekan Update. Bisa juga <button type="button" id="demo" style="min-height:32px;margin-left:8px">coba dengan data contoh</button>',$('demo').onclick=()=>update(true);}
 }
