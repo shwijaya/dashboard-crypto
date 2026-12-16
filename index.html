@@ -357,6 +357,10 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
 .reco div{display:flex;justify-content:space-between;gap:14px;padding:3px 0}
 .reco div span{color:var(--mute)}
 .reco div b{font-size:17px}
+.cwrap{position:relative}
+#chart *{pointer-events:none}#chart .obz{pointer-events:all;cursor:help}
+.obtip{position:absolute;z-index:5;min-width:190px;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 20px rgba(15,23,42,.15);font-size:13px;pointer-events:none}
+.obtip b.t{display:block;margin-bottom:6px}.obtip div{display:flex;justify-content:space-between;gap:16px}.obtip .s{color:var(--mute);font-size:12px;margin-top:6px;display:block}
 .ctools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:2px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
 .cgrp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.clab{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .seg.sm button{min-height:32px;padding:0 12px;font-size:13px}
@@ -385,7 +389,7 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
         <label class="ftog"><input type="checkbox" id="f1"> Fitur 1: Tren &amp; sinyal <small>(EMA, Bollinger, sinyal beli/jual)</small></label>
         <label class="ftog"><input type="checkbox" id="f2"> Fitur 2: Extreme Order Block</label></div>
     </div>
-    <svg id="chart" aria-label="Grafik harga"></svg>
+    <div class="cwrap"><svg id="chart" aria-label="Grafik harga"></svg><div id="obtip" class="obtip" role="tooltip" hidden></div></div>
     <div class="legend" id="legend"></div>
   </div>
 </section>
@@ -832,7 +836,7 @@ function demoData(){
 }
 
 /* ---------- format ---------- */
-const fmtP=x=>x==null||isNaN(x)?'-':'$'+(x>=1000?x.toLocaleString('id-ID',{maximumFractionDigits:0}):x.toLocaleString('id-ID',{maximumFractionDigits:2}));
+const fmtP=x=>x==null||isNaN(x)?'-':'$'+x.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2});
 const pct=(x,d=1)=>x==null||isNaN(x)?'-':(x*100).toFixed(d).replace('.',',')+'%';
 const spct=(x,d=1)=>x==null||isNaN(x)?'-':(x>0?'+':'')+pct(x,d);
 const spt=x=>isNaN(x)?'-':(x>0?'+':'')+(x*100).toFixed(1).replace('.',',')+' poin';
@@ -1017,7 +1021,7 @@ function drawChart(){
   const used=[];
   OB.forEach(z=>{const j=z.i0-obOff,x0=xs(Math.max(0,j)),x1=w-pr,y0=ys(z.top),y1=ys(z.bot),col=z.d>0?'obb':'obs',op=z.hit?.12:.26;
     let ly=z.d>0?y1-3:y0+10;while(used.some(u=>Math.abs(u-ly)<12))ly+=z.d>0?12:-12;used.push(ly);
-    g+=`<rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${(x1-x0).toFixed(1)}" height="${Math.max(2,y1-y0).toFixed(1)}" style="fill:var(--${col});stroke:var(--${col})" fill-opacity="${op}" stroke-opacity="${z.hit?.35:.7}" stroke-width=".8"${z.hit?' stroke-dasharray="3 3"':''}/>`+
+    g+=`<rect class="obz" data-z="${OB.indexOf(z)}" x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${(x1-x0).toFixed(1)}" height="${Math.max(6,y1-y0).toFixed(1)}" style="fill:var(--${col});stroke:var(--${col})" fill-opacity="${op}" stroke-opacity="${z.hit?.35:.7}" stroke-width=".8"${z.hit?' stroke-dasharray="3 3"':''}/>`+
        `<text x="${(w-pr-4).toFixed(1)}" text-anchor="end" y="${ly.toFixed(1)}" font-size="10" font-weight="600" style="fill:var(--${col});paint-order:stroke;stroke:var(--card);stroke-width:3px">OB ekstrem ${z.d>0?'beli':'jual'}${z.hit?' · tersentuh':''}</text>`});
   for(let t=0;t<=4;t++){const v=mn+(mx-mn)*t/4,y=ys(v);g+=`<line x1="${pl}" x2="${w-pr}" y1="${y}" y2="${y}" style="stroke:var(--line)"/><text x="${w-pr+6}" y="${y+4}" font-size="11" style="fill:var(--mute)">${fmtP(v)}</text>`}
   if(CH.f1){g+=`<path d="${path(K.map((_,j)=>X.e200[st+j]))}" style="stroke:var(--dusk)" stroke-width="1.6" fill="none"/>`;
@@ -1037,13 +1041,23 @@ function drawChart(){
   g+=`<path d="${K.map((_,j)=>{const r=X.rows[st+j];return r?(j?'L':'M')+xs(j).toFixed(1)+' '+ss(r.score).toFixed(1):''}).join('').replace(/^L/,'M')}" style="stroke:var(--rose)" stroke-width="1.4" fill="none"/>`;
   g+=`<text x="${w-pr+6}" y="${ss(cfg.hi)+4}" font-size="11" style="fill:var(--mint)">${cfg.hi}</text><text x="${w-pr+6}" y="${ss(cfg.lo)+4}" font-size="11" style="fill:var(--rose)">${cfg.lo}</text>`;
   g+=`<text x="${pl}" y="${h-2}" font-size="11" style="fill:var(--mute)">${fmtT(K[0].t,tf)}</text><text x="${w-pr}" y="${h-2}" font-size="11" style="fill:var(--mute)" text-anchor="end">${fmtT(K.at(-1).t,tf)} · ${K.length} candle terakhir</text>`;
-  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=g;
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=g;state.ob={zones:OB,K:X.k,tf};$('obtip').hidden=true;
   const it=[CH.style==='candle'?(CH.ccol==='rw'?'<span><i class="box" style="background:#fff;outline:1px solid var(--ink)"></i>Candle naik</span>':'<span><i class="box" style="background:var(--mint)"></i>Candle naik</span>')+'<span><i class="box" style="background:var(--rose)"></i>Candle turun</span>':'<span><i style="background:var(--ink)"></i>Harga</span>'];
   if(CH.f1)it.push('<span><i style="background:var(--sun)"></i>EMA 50</span><span><i style="background:var(--dusk)"></i>EMA 200</span><span><i class="box" style="background:var(--dusk);opacity:.35"></i>Bollinger Bands</span><span><i style="background:var(--mint)"></i>▲ sinyal beli</span><span><i style="background:var(--rose)"></i>▼ sinyal jual</span>');
   if(CH.f2)it.push(`<span><i class="box" style="background:var(--obb);opacity:.5"></i>OB ekstrem beli</span><span><i class="box" style="background:var(--obs);opacity:.5"></i>OB ekstrem jual</span><span>${OB.length?'Kotak putus-putus: zona sudah tersentuh':'Belum ada zona OB aktif di grafik ini'}</span>`);
   it.push('<span>Garis putus-putus: harga rekomendasi</span><span>Grafik bawah: skor 0 sampai 100</span>');
   $('legend').innerHTML=it.join('');
 }
+// tooltip zona OB: batas atas, batas bawah, lebar, status dan waktu terbentuk
+function obTip(e){const r=e.target.closest&&e.target.closest('.obz'),tip=$('obtip');if(!r||!state.ob){tip.hidden=true;return}
+  const z=state.ob.zones[+r.dataset.z];if(!z){tip.hidden=true;return}
+  const K=state.ob.K,c=K[K.length-1].c,mid=(z.top+z.bot)/2,cls=z.d>0?'obb':'obs';
+  tip.innerHTML=`<b class="t" style="color:var(--${cls})">OB ekstrem ${z.d>0?'beli':'jual'}</b><div><span>Batas atas</span><b class="num">${fmtP(z.top)}</b></div><div><span>Batas bawah</span><b class="num">${fmtP(z.bot)}</b></div><div><span>Tengah zona</span><b class="num">${fmtP(mid)}</b></div><div><span>Jarak dari harga</span><b class="num">${spct((z.d>0?z.top:z.bot)/c-1)}</b></div><span class="s">Terbentuk dari candle ${esc(fmtT(K[z.i0].t,state.ob.tf))} · ${z.hit?'sudah tersentuh':'belum tersentuh'}</span>`;
+  tip.hidden=false;const box=$('chart').parentElement.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;
+  let x=e.clientX-box.left+14,y=e.clientY-box.top+14;if(x+tw>box.width)x=e.clientX-box.left-tw-14;if(y+th>box.height)y=e.clientY-box.top-th-14;
+  tip.style.left=Math.max(0,x)+'px';tip.style.top=Math.max(0,y)+'px'}
+$('chart').addEventListener('mousemove',obTip);$('chart').addEventListener('mouseleave',()=>{$('obtip').hidden=true});
+$('chart').addEventListener('click',obTip);
 function syncCH(){$('ccol').value=CH.ccol;$('ccolw').hidden=CH.style!=='candle';$('cstyle').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===CH.style));$('f1').checked=CH.f1;$('f2').checked=CH.f2}
 syncCH();
 $('cstyle').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;CH.style=b.dataset.v;LS.set('rkm-cstyle',CH.style);syncCH();drawChart()});
