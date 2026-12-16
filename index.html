@@ -213,6 +213,7 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
     <li><b>Tampilan harga</b>: <b>Garis</b> menampilkan harga penutupan. <b>Candle</b> menampilkan harga buka, tertinggi, terendah, dan tutup tiap candle: hijau kalau tutup di atas harga buka, merah kalau di bawahnya. Pada tampilan candle ada pilihan <b>Warna candle</b>: default (hijau dan merah) atau merah dan putih, dengan candle naik berwarna putih.</li>
     <li><b>Fitur 1: Tren &amp; sinyal</b> menampilkan EMA 50, EMA 200, Bollinger Bands, dan segitiga sinyal beli atau jual dari skor dashboard.</li>
     <li><b>Fitur 2: Extreme Order Block</b> menampilkan zona order block versi Smart Money Concepts. Dashboard mencari swing high dan swing low (lebih ekstrem dari 5 candle di kiri dan kanannya), lalu menandai saat harga tutup menembus swing itu dengan gerakan minimal 1,5 kali ATR. Zona OB ekstrem adalah candle berlawanan terakhir di titik asal gerakan tersebut: di dasar gerakan untuk zona beli (biru muda), di puncak gerakan untuk zona jual (merah muda). Zona yang sudah dimasuki harga digambar putus-putus dengan keterangan "tersentuh". Zona dihapus kalau harga tutup menembus sisi jauhnya. Yang tampil hanya dua zona aktif terdekat untuk tiap arah.</li>
+    <li><b>Zoom dan geser</b>: arahkan kursor ke grafik lalu gulir ke atas untuk memperbesar (candle merenggang) atau ke bawah untuk memperkecil (candle makin padat). Titik di bawah kursor tetap di tempatnya. Seret grafik ke kiri atau kanan untuk melihat candle lain, atau geser dua jari di trackpad. Klik dua kali di grafik atau tekan <b>Reset zoom</b> untuk kembali ke 180 candle terakhir. Grafik bisa menampilkan sampai 1.500 candle terakhir per timeframe.</li>
     <li>Kedua fitur boleh dinyalakan bersamaan atau salah satu saja. Garis harga rekomendasi dan grafik skor di bawah selalu tampil.</li>
   </ul>
   <p>Fitur 2 hanya tampilan. Zona order block tidak memengaruhi skor, rekomendasi, maupun alert, karena belum diuji dengan data historis seperti indikator lain di dashboard ini.</p>
@@ -358,6 +359,8 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
 .reco div span{color:var(--mute)}
 .reco div b{font-size:17px}
 .cwrap{position:relative}
+#chart{touch-action:pan-y;cursor:crosshair}
+.zhint{margin-left:auto;font-size:12px;color:var(--mute)}.zhint .nb{min-height:30px;font-size:13px;padding:0 10px}
 #chart *{pointer-events:none}#chart .obz{pointer-events:all;cursor:help}
 .obtip{position:absolute;z-index:5;min-width:190px;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 20px rgba(15,23,42,.15);font-size:13px;pointer-events:none}
 .obtip b.t{display:block;margin-bottom:6px}.obtip div{display:flex;justify-content:space-between;gap:16px}.obtip .s{color:var(--mute);font-size:12px;margin-top:6px;display:block}
@@ -388,6 +391,7 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
       <div class="cgrp"><span class="clab">Indikator</span>
         <label class="ftog"><input type="checkbox" id="f1"> Fitur 1: Tren &amp; sinyal <small>(EMA, Bollinger, sinyal beli/jual)</small></label>
         <label class="ftog"><input type="checkbox" id="f2"> Fitur 2: Extreme Order Block</label></div>
+      <div class="cgrp zhint"><span>Gulir di grafik untuk zoom, seret untuk menggeser</span><button type="button" id="zreset" class="nb">Reset zoom</button></div>
     </div>
     <div class="cwrap"><svg id="chart" aria-label="Grafik harga"></svg><div id="obtip" class="obtip" role="tooltip" hidden></div></div>
     <div class="legend" id="legend"></div>
@@ -1007,32 +1011,34 @@ const CH={ccol:LS.get('rkm-ccol','def'),style:LS.get('rkm-cstyle','line'),f1:LS.
 function drawChart(){
   const svg=$('chart');if(!state.an)return;
   const tf=TFS[state.t],X=state.an[ASSETS[state.a].sym][tf.id];if(!lastRow(X))return;
-  const N=180,st=Math.max(0,X.k.length-N),K=X.k.slice(st);
+  // jendela tampilan: V.slots candle per lebar grafik, V.left = indeks (pecahan) di tepi kiri; bisa melewati candle terakhir (ruang kosong di kanan)
+  const len=X.k.length,V=viewFor(len),cwv=(svg.clientWidth||800)-8-84;
+  const st=Math.max(0,Math.ceil(V.left-.5)),en=Math.min(len-1,Math.floor(V.left+V.slots-.5)),K=X.k.slice(st,en+1);if(K.length<2)return;
   const w=svg.clientWidth||800,h=svg.clientHeight||360,pl=8,pr=84,pt=24,ph=h*.68,sy0=ph+24,sh=h-sy0-16;
   const LV=state.lv&&state.lv.lines||[];
-  const OB=CH.f2?extremeOB(X.k):[],obOff=X.k.length-K.length;
+  const OB=CH.f2?extremeOB(X.k):[],obOff=st;
   const vals=K.flatMap((k,j)=>CH.f1?[k.h,k.l,X.e50[st+j],X.e200[st+j]]:[k.h,k.l]).concat(LV.map(l=>l[0])).concat(OB.flatMap(z=>[z.top,z.bot])).filter(v=>!isNaN(v));
   const mn=Math.min(...vals),mx=Math.max(...vals);
-  const xs=j=>pl+j*(w-pl-pr)/(K.length-1),ys=v=>pt+(1-(v-mn)/(mx-mn||1))*(ph-pt),ss=v=>sy0+(1-v/100)*sh;
+  const cw=(w-pl-pr)/V.slots,xs=j=>pl+(st+j-V.left+.5)*cw,ys=v=>pt+(1-(v-mn)/(mx-mn||1))*(ph-pt),ss=v=>sy0+(1-v/100)*sh;
   const path=arr=>arr.map((v,j)=>isNaN(v)?'':(j&&!isNaN(arr[j-1])?'L':'M')+xs(j).toFixed(1)+' '+ys(v).toFixed(1)).join('');
   const bbu=[],bbl=[];K.forEach((_,j)=>{const r=X.rows[st+j];if(r){bbu.push(xs(j).toFixed(1)+' '+ys(r.raw.up).toFixed(1));bbl.unshift(xs(j).toFixed(1)+' '+ys(r.raw.lo).toFixed(1))}});
   let g=CH.f1&&bbu.length?`<path d="M${bbu.join('L')}L${bbl.join('L')}Z" style="fill:var(--dusk)" opacity=".16"/>`:'';
   // Fitur 2: zona Extreme Order Block, dari candle asal sampai tepi kanan
   const used=[];
-  OB.forEach(z=>{const j=z.i0-obOff,x0=xs(Math.max(0,j)),x1=w-pr,y0=ys(z.top),y1=ys(z.bot),col=z.d>0?'obb':'obs',op=z.hit?.12:.26;
+  OB.forEach(z=>{const j=z.i0-obOff,x0=Math.max(pl,xs(j)-cw/2),x1=w-pr,y0=ys(z.top),y1=ys(z.bot),col=z.d>0?'obb':'obs',op=z.hit?.12:.26;
     let ly=z.d>0?y1-3:y0+10;while(used.some(u=>Math.abs(u-ly)<12))ly+=z.d>0?12:-12;used.push(ly);
     g+=`<rect class="obz" data-z="${OB.indexOf(z)}" x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${(x1-x0).toFixed(1)}" height="${Math.max(6,y1-y0).toFixed(1)}" style="fill:var(--${col});stroke:var(--${col})" fill-opacity="${op}" stroke-opacity="${z.hit?.35:.7}" stroke-width=".8"${z.hit?' stroke-dasharray="3 3"':''}/>`+
        `<text x="${(w-pr-4).toFixed(1)}" text-anchor="end" y="${ly.toFixed(1)}" font-size="10" font-weight="600" style="fill:var(--${col});paint-order:stroke;stroke:var(--card);stroke-width:3px">OB ekstrem ${z.d>0?'beli':'jual'}${z.hit?' · tersentuh':''}</text>`});
   for(let t=0;t<=4;t++){const v=mn+(mx-mn)*t/4,y=ys(v);g+=`<line x1="${pl}" x2="${w-pr}" y1="${y}" y2="${y}" style="stroke:var(--line)"/><text x="${w-pr+6}" y="${y+4}" font-size="11" style="fill:var(--mute)">${fmtP(v)}</text>`}
   if(CH.f1){g+=`<path d="${path(K.map((_,j)=>X.e200[st+j]))}" style="stroke:var(--dusk)" stroke-width="1.6" fill="none"/>`;
   g+=`<path d="${path(K.map((_,j)=>X.e50[st+j]))}" style="stroke:var(--sun)" stroke-width="1.4" fill="none"/>`}
-  if(CH.style==='candle'){const cw=Math.max(1,(w-pl-pr)/K.length*.62);const rw=CH.ccol==='rw';
+  if(CH.style==='candle'){const bw=Math.max(1,Math.min(24,cw*.62));const rw=CH.ccol==='rw';
     K.forEach((k,j)=>{const x=xs(j),up=k.c>=k.o,yo=ys(k.o),yc=ys(k.c);
       // merah-putih: candle naik berisi putih dengan garis tepi supaya tetap terlihat di latar terang
       const fill=up?(rw?'#ffffff':'var(--mint)'):'var(--rose)',edge=up?(rw?'var(--ink)':'var(--mint)'):'var(--rose)';
-      g+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${ys(k.h).toFixed(1)}" y2="${ys(k.l).toFixed(1)}" style="stroke:${edge}" stroke-width="1"/><rect x="${(x-cw/2).toFixed(1)}" y="${Math.min(yo,yc).toFixed(1)}" width="${cw.toFixed(1)}" height="${Math.max(1,Math.abs(yc-yo)).toFixed(1)}" style="fill:${fill};stroke:${edge}" stroke-width="${up&&rw?.8:0}"/>`})}
+      g+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${ys(k.h).toFixed(1)}" y2="${ys(k.l).toFixed(1)}" style="stroke:${edge}" stroke-width="1"/><rect x="${(x-bw/2).toFixed(1)}" y="${Math.min(yo,yc).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,Math.abs(yc-yo)).toFixed(1)}" style="fill:${fill};stroke:${edge}" stroke-width="${up&&rw?.8:0}"/>`})}
   else g+=`<path d="${path(K.map(k=>k.c))}" style="stroke:var(--ink)" stroke-width="1.8" fill="none"/>`;
-  if(CH.f1)(X.events||[]).filter(e=>e.i-X.off>=st).forEach(e=>{const j=e.i-X.off-st,x=xs(j);if(e.s==='BUY'){const y=ys(K[j].l)+12;g+=`<path d="M${x} ${y-8}l6 10h-12z" style="fill:var(--mint)"/>`}else{const y=ys(K[j].h)-12;g+=`<path d="M${x} ${y+8}l6 -10h-12z" style="fill:var(--rose)"/>`}});
+  if(CH.f1)(X.events||[]).filter(e=>e.i-X.off>=st&&e.i-X.off<=en).forEach(e=>{const j=e.i-X.off-st,x=xs(j);if(e.s==='BUY'){const y=ys(K[j].l)+12;g+=`<path d="M${x} ${y-8}l6 10h-12z" style="fill:var(--mint)"/>`}else{const y=ys(K[j].h)-12;g+=`<path d="M${x} ${y+8}l6 -10h-12z" style="fill:var(--rose)"/>`}});
   // garis harga rekomendasi: tipis, label tidak saling menimpa dan tidak terpotong di tepi atas
   const LS=LV.map(([v,lb,col])=>({v,lb,col,y:ys(v)})).sort((p,q)=>p.y-q.y);let prev=-1e9;
   LS.forEach(o=>{o.ty=Math.max(o.y-4,prev+13,13);prev=o.ty});
@@ -1040,7 +1046,7 @@ function drawChart(){
   g+=`<rect x="${pl}" y="${ss(100)}" width="${w-pl-pr}" height="${ss(cfg.hi)-ss(100)}" style="fill:var(--mint)" opacity=".12"/><rect x="${pl}" y="${ss(cfg.lo)}" width="${w-pl-pr}" height="${ss(0)-ss(cfg.lo)}" style="fill:var(--rose)" opacity=".12"/>`;
   g+=`<path d="${K.map((_,j)=>{const r=X.rows[st+j];return r?(j?'L':'M')+xs(j).toFixed(1)+' '+ss(r.score).toFixed(1):''}).join('').replace(/^L/,'M')}" style="stroke:var(--rose)" stroke-width="1.4" fill="none"/>`;
   g+=`<text x="${w-pr+6}" y="${ss(cfg.hi)+4}" font-size="11" style="fill:var(--mint)">${cfg.hi}</text><text x="${w-pr+6}" y="${ss(cfg.lo)+4}" font-size="11" style="fill:var(--rose)">${cfg.lo}</text>`;
-  g+=`<text x="${pl}" y="${h-2}" font-size="11" style="fill:var(--mute)">${fmtT(K[0].t,tf)}</text><text x="${w-pr}" y="${h-2}" font-size="11" style="fill:var(--mute)" text-anchor="end">${fmtT(K.at(-1).t,tf)} · ${K.length} candle terakhir</text>`;
+  g+=`<text x="${pl}" y="${h-2}" font-size="11" style="fill:var(--mute)">${fmtT(K[0].t,tf)}</text><text x="${w-pr}" y="${h-2}" font-size="11" style="fill:var(--mute)" text-anchor="end">${fmtT(K.at(-1).t,tf)} · ${K.length} candle terlihat</text>`;
   svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=g;state.ob={zones:OB,K:X.k,tf};$('obtip').hidden=true;
   const it=[CH.style==='candle'?(CH.ccol==='rw'?'<span><i class="box" style="background:#fff;outline:1px solid var(--ink)"></i>Candle naik</span>':'<span><i class="box" style="background:var(--mint)"></i>Candle naik</span>')+'<span><i class="box" style="background:var(--rose)"></i>Candle turun</span>':'<span><i style="background:var(--ink)"></i>Harga</span>'];
   if(CH.f1)it.push('<span><i style="background:var(--sun)"></i>EMA 50</span><span><i style="background:var(--dusk)"></i>EMA 200</span><span><i class="box" style="background:var(--dusk);opacity:.35"></i>Bollinger Bands</span><span><i style="background:var(--mint)"></i>▲ sinyal beli</span><span><i style="background:var(--rose)"></i>▼ sinyal jual</span>');
@@ -1058,6 +1064,30 @@ function obTip(e){const r=e.target.closest&&e.target.closest('.obz'),tip=$('obti
   tip.style.left=Math.max(0,x)+'px';tip.style.top=Math.max(0,y)+'px'}
 $('chart').addEventListener('mousemove',obTip);$('chart').addEventListener('mouseleave',()=>{$('obtip').hidden=true});
 $('chart').addEventListener('click',obTip);
+/* ---------- zoom dan geser grafik (roda mouse / trackpad, seret, klik dua kali untuk reset) ---------- */
+const VIEW={slots:186,shift:0,minS:20,key:''};   // shift = jarak tepi kanan dari candle terakhir, dalam candle
+function viewFor(len){const k=state.a+'|'+state.t;if(VIEW.key!==k){VIEW.key=k;VIEW.shift=0}
+  VIEW.slots=Math.min(Math.max(VIEW.slots,VIEW.minS),len*1.3);const sl=VIEW.slots;
+  let right=len-.5+sl*.03-VIEW.shift;right=Math.min(right,len-.5+sl*.5);right=Math.max(right,VIEW.minS-.5);
+  let left=right-sl;if(left<-.5)left=-.5;
+  return {slots:sl,left}}
+function chartLen(){const X=state.an&&state.an[ASSETS[state.a].sym][TFS[state.t].id];return X&&X.k?X.k.length:0}
+function curView(){const len=chartLen();return len?Object.assign(viewFor(len),{len}):null}
+function setView(left,slots,len){VIEW.slots=Math.min(Math.max(slots,VIEW.minS),len*1.3);VIEW.shift=len-.5+VIEW.slots*.03-(left+VIEW.slots);const v=viewFor(len);VIEW.shift=len-.5+VIEW.slots*.03-(v.left+VIEW.slots);drawChart()}
+let zoomRAF=0;
+$('chart').addEventListener('wheel',e=>{const v=curView();if(!v)return;e.preventDefault();
+  const r=$('chart').getBoundingClientRect(),W=r.width-8-84,mx=Math.min(Math.max(e.clientX-r.left-8,0),W),cw=W/v.slots;
+  let dy=e.deltaY,dx=e.deltaX;if(e.deltaMode===1){dy*=16;dx*=16}
+  if(Math.abs(dx)>Math.abs(dy)){setView(v.left+dx/cw,v.slots,v.len);return}   // geser kiri-kanan di trackpad
+  const ns=Math.min(Math.max(v.slots*Math.exp(dy*.0015),VIEW.minS),v.len*1.3),ci=v.left+mx/cw;   // gulir ke atas = zoom in
+  setView(ci-mx/(W/ns),ns,v.len)},{passive:false});
+let drag=null;
+$('chart').addEventListener('pointerdown',e=>{const v=curView();if(!v||e.button!==0)return;drag={x:e.clientX,v,moved:false};$('chart').setPointerCapture(e.pointerId)});
+$('chart').addEventListener('pointermove',e=>{if(!drag)return;const W=$('chart').getBoundingClientRect().width-8-84,dx=e.clientX-drag.x;if(Math.abs(dx)>3)drag.moved=true;
+  if(drag.moved){$('obtip').hidden=true;setView(drag.v.left-dx/(W/drag.v.slots),drag.v.slots,drag.v.len)}});
+const endDrag=()=>{drag=null};$('chart').addEventListener('pointerup',endDrag);$('chart').addEventListener('pointercancel',endDrag);
+$('chart').addEventListener('dblclick',()=>{VIEW.slots=186;VIEW.shift=0;drawChart()});
+$('zreset').addEventListener('click',()=>{VIEW.slots=186;VIEW.shift=0;drawChart()});
 function syncCH(){$('ccol').value=CH.ccol;$('ccolw').hidden=CH.style!=='candle';$('cstyle').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===CH.style));$('f1').checked=CH.f1;$('f2').checked=CH.f2}
 syncCH();
 $('cstyle').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;CH.style=b.dataset.v;LS.set('rkm-cstyle',CH.style);syncCH();drawChart()});
