@@ -34,7 +34,9 @@ import urllib.request
 import numpy as np
 
 START = "2026-12-16"                       # awal paper trading
-FEE = 0.00075
+FEE = 0.00075                              # long: spot dengan BNB, per sisi
+FEE_SHORT = 0.0005                         # short: futures USDT-M taker, per sisi; funding belum dihitung
+LO = 35
 SYMBOLS = ["BTCUSDT", "ETHUSDT"]
 TFS = {"5m": (3e5, 72, "5 menit"), "15m": (9e5, 48, "15 menit"), "1h": (36e5, 48, "1 jam"),
        "4h": (144e5, 42, "4 jam"), "1d": (864e5, 30, "1 hari")}   # ms per candle, batas waktu (candle), nama
@@ -259,6 +261,112 @@ def ob_trades(d, a, hold, start_i=0):
     return out
 
 
+def bear_ob_zones(d, a):
+    """Zona Extreme Order Block jual, salinan cabang d=-1 di extremeOB() index.html: (at, top, bot)."""
+    import numpy as np
+    h, l, o, c = d["h"], d["l"], d["o"], d["c"]
+    n, L = len(c), OBP["len"]
+    if n < 4 * L:
+        return []
+    w = 2 * L + 1
+    win_l = np.lib.stride_tricks.sliding_window_view(l, w)
+    pl = np.zeros(n, bool)
+    ctr = slice(L, n - L)
+    pl[ctr] = (l[ctr] < win_l[:, :L].min(1)) & (l[ctr] <= win_l[:, L + 1:].min(1))
+    zones, sw = [], None
+    for i in range(L, n):
+        p = i - L
+        if p >= L and pl[p]:
+            sw = [p, l[p], False]
+        if a[i] != a[i]:
+            continue
+        if sw is not None and not sw[2] and c[i] < sw[1]:
+            sw[2] = True
+            m = sw[0] + int(np.argmax(h[sw[0]:i + 1]))
+            if h[m] - c[i] >= OBP["disp"] * a[i]:
+                k = m
+                while k > max(0, m - 2 * L) and not (c[k] > o[k]):
+                    k -= 1
+                if not (c[k] > o[k]):
+                    k = m
+                zones.append((i, float(h[k]), float(l[k])))
+    return zones
+
+
+def ob_short_trades(d, a, hold):
+    """Cermin ob_trades untuk short: sentuhan pertama zona jual yang candle-nya tidak tutup di atas zona.
+    Masuk di open berikutnya, stop loss 0,1 ATR di atas zona, target 2 kali risiko."""
+    import heapq
+    zones = bear_ob_zones(d, a)
+    h, o, c = d["h"], d["o"], d["c"]
+    n = len(c)
+    heap, zi, out, busy_until = [], 0, [], -1
+    for i in range(n):
+        touched = []
+        while heap and heap[0][0] <= h[i]:
+            bot, top, at = heapq.heappop(heap)
+            touched.append((top, bot))
+        while zi < len(zones) and zones[zi][0] <= i:
+            at, top, bot = zones[zi]
+            heapq.heappush(heap, (bot, top, at))
+            zi += 1
+        live = [(top, bot) for top, bot in touched if c[i] <= top]
+        if not live or i <= busy_until or i + 1 >= n or a[i] != a[i]:
+            continue
+        top, bot = min(live)
+        px = round(float(o[i + 1]), 2)
+        sl = top + OB_RULE["buf"] * a[i]
+        if px >= sl:
+            continue
+        tp = px - OB_RULE["rr"] * (sl - px)
+        st, j, xp = follow_short(d, i + 1, px, tp, sl, i + hold, True)
+        out.append((i, top, bot, px, tp, sl, st, j, xp))
+        if j is None:
+            break
+        busy_until = j
+    return out
+
+
+def follow_short(d, e, px, tp, sl, last, gap_ok):
+    """Ikuti posisi short dari candle e; stop loss dicek lebih dulu."""
+    n = len(d["c"])
+    for j in range(e, min(last, n - 1) + 1):
+        if d["h"][j] >= sl:
+            xp = d["o"][j] if gap_ok and j > e and d["o"][j] > sl else sl
+            return "SL", j, xp
+        if d["l"][j] <= tp:
+            return "TP", j, tp
+    if last <= n - 1:
+        return "waktu", last, d["c"][last]
+    return "terbuka", None, None
+
+
+def ret_of(side, px, xp):
+    return xp / px - 1 - 2 * FEE if side == "long" else (px - xp) / px - 2 * FEE_SHORT
+
+
+def score_short_trades(d, a, sc, hold):
+    """Short saat skor turun ke <= 35. Masuk di open berikutnya, stop loss dan target 1,5 ATR."""
+    o, c = d["o"], d["c"]
+    n, out, i = len(c), [], 1
+    while i < n:
+        if not (sc[i] <= LO and not (sc[i - 1] <= LO)) or a[i] != a[i]:
+            i += 1
+            continue
+        e = i + 1
+        if e >= n:
+            out.append((i, None, None, None, "menunggu masuk", None, None))
+            break
+        px = round(float(o[e]), 2)
+        tp, sl = px - 1.5 * a[i], px + 1.5 * a[i]
+        st, j, xp = follow_short(d, e, px, tp, sl, e + hold - 1, True)
+        out.append((i, px, tp, sl, st, j, xp))
+        if j is None:
+            break
+        i = j + 1
+    return out
+
+
 def follow(d, e, px, tp, sl, last, gap_ok):
     """Ikuti posisi long dari candle e. Mengembalikan (status, indeks keluar, harga keluar)."""
     n = len(d["c"])
@@ -286,7 +394,7 @@ def journal_for(d, sym, iv, start_ms):
         if not (sc[i] >= HI and not (sc[i - 1] >= HI)) or a[i] != a[i] or t[i] + ms < start_ms:
             i += 1
             continue
-        rec = dict(id=f"skor-{sym}-{iv}-{int(t[i])}", rule="Skor dashboard", sym=sym[:3], tf=iv, tf_name=name,
+        rec = dict(id=f"skor-{sym}-{iv}-{int(t[i])}", rule="Skor dashboard", side="long", sym=sym[:3], tf=iv, tf_name=name,
                    signal_t=int(t[i] + ms), score=round(float(sc[i]), 1))
         e = i + 1
         if e >= n:
@@ -317,7 +425,7 @@ def journal_for(d, sym, iv, start_ms):
                 continue
             px = round(float(c[i]), 2)
             tp, sl = px + CCI["tp"] * a[i], px - CCI["sl"] * a[i]
-            rec = dict(id=f"cci-{sym}-{int(t[i])}", rule="CCI 5 menit (riset)", sym=sym[:3], tf=iv, tf_name=name,
+            rec = dict(id=f"cci-{sym}-{int(t[i])}", rule="CCI 5 menit (riset)", side="long", sym=sym[:3], tf=iv, tf_name=name,
                        signal_t=int(t[i] + ms), entry=px, tp=round(tp, 2), sl=round(sl, 2),
                        until_t=int(t[i] + ms + CCI["hold"] * ms))
             st, j, xp = follow(d, i + 1, px, tp, sl, i + CCI["hold"], False)
@@ -331,11 +439,37 @@ def journal_for(d, sym, iv, start_ms):
                 rec["ret_now"] = round(float(c[-1] / px - 1 - 2 * FEE), 6)
                 out.append(rec)
                 break
+    # Short: skor dashboard dan Order Block jual
+    for i, px, tp, sl, st, j, xp in score_short_trades(d, a, sc, hold):
+        if t[i] + ms < start_ms:
+            continue
+        rec = dict(id=f"skor-s-{sym}-{iv}-{int(t[i])}", rule="Skor dashboard", side="short", sym=sym[:3], tf=iv,
+                   tf_name=name, signal_t=int(t[i] + ms), score=round(float(sc[i]), 1), status=st)
+        if px is not None:
+            rec.update(entry=px, tp=round(tp, 2), sl=round(sl, 2), until_t=int(t[i] + ms + hold * ms))
+        if j is not None:
+            rec.update(exit_t=int(t[j] + ms), exit=round(float(xp), 2), ret=round(float(ret_of("short", px, xp)), 6))
+        elif px is not None:
+            rec["last"] = round(float(c[-1]), 2)
+            rec["ret_now"] = round(float(ret_of("short", px, c[-1])), 6)
+        out.append(rec)
+    for i, top, bot, px, tp, sl, st, j, xp in ob_short_trades(d, a, hold):
+        if t[i] + ms < start_ms:
+            continue
+        rec = dict(id=f"ob-s-{sym}-{iv}-{int(t[i])}", rule="Order Block ekstrem", side="short", sym=sym[:3], tf=iv,
+                   tf_name=name, signal_t=int(t[i] + ms), zone=[round(bot, 2), round(top, 2)], entry=px,
+                   tp=round(tp, 2), sl=round(sl, 2), until_t=int(t[i] + ms + hold * ms), status=st)
+        if j is not None:
+            rec.update(exit_t=int(t[j] + ms), exit=round(float(xp), 2), ret=round(float(ret_of("short", px, xp)), 6))
+        else:
+            rec["last"] = round(float(c[-1]), 2)
+            rec["ret_now"] = round(float(ret_of("short", px, c[-1])), 6)
+        out.append(rec)
     # Extreme Order Block (beli)
     for i, top, bot, px, tp, sl, st, j, xp in ob_trades(d, a, hold):
         if t[i] + ms < start_ms:
             continue
-        rec = dict(id=f"ob-{sym}-{iv}-{int(t[i])}", rule="Order Block ekstrem", sym=sym[:3], tf=iv, tf_name=name,
+        rec = dict(id=f"ob-{sym}-{iv}-{int(t[i])}", rule="Order Block ekstrem", side="long", sym=sym[:3], tf=iv, tf_name=name,
                    signal_t=int(t[i] + ms), zone=[round(bot, 2), round(top, 2)], entry=px, tp=round(tp, 2),
                    sl=round(sl, 2), until_t=int(t[i] + ms + hold * ms), status=st)
         if j is not None:
@@ -350,15 +484,16 @@ def journal_for(d, sym, iv, start_ms):
 def summarize(trades):
     groups = {}
     for r in trades:
-        k = f'{r["rule"]}|{r["sym"]}|{r["tf"]}'
+        k = f'{r["rule"]}|{r["sym"]}|{r["tf"]}|{r.get("side", "long")}'
         groups.setdefault(k, []).append(r)
     rows = []
     order = list(TFS)
     rules = ["Skor dashboard", "Order Block ekstrem", "CCI 5 menit (riset)"]
-    key = lambda k: (rules.index(k.split("|")[0]) if k.split("|")[0] in rules else 9, k.split("|")[1], order.index(k.split("|")[2]))
+    key = lambda k: (rules.index(k.split("|")[0]) if k.split("|")[0] in rules else 9, k.split("|")[3] != "long",
+                     k.split("|")[1], order.index(k.split("|")[2]))
     for k, rs in sorted(groups.items(), key=lambda kv: key(kv[0])):
         done = [r["ret"] for r in rs if "ret" in r]
-        rows.append(dict(rule=rs[0]["rule"], sym=rs[0]["sym"], tf=rs[0]["tf"], tf_name=rs[0]["tf_name"],
+        rows.append(dict(rule=rs[0]["rule"], side=rs[0].get("side", "long"), sym=rs[0]["sym"], tf=rs[0]["tf"], tf_name=rs[0]["tf_name"],
                          signals=len(rs), closed=len(done), open=sum(1 for r in rs if r["status"] == "terbuka"),
                          win=round(sum(x > 0 for x in done) / len(done), 4) if done else None,
                          avg=round(sum(done) / len(done), 6) if done else None,
@@ -385,11 +520,11 @@ def notify(trades, prev, now):
         fresh = prev is not None or now - r["signal_t"] < 2 * 3600e3
         if o is None and fresh and r["status"] in ("terbuka", "menunggu masuk"):
             lv = f'\nMasuk {fmt_p(r["entry"])} · target {fmt_p(r["tp"])} · stop loss {fmt_p(r["sl"])}' if "entry" in r else "\nHarga masuk menunggu candle berikutnya."
-            msgs.append(f'BELI {r["sym"]} {r["tf_name"]} ({r["rule"]})\nSinyal {fmt_t(r["signal_t"])}{lv}')
+            msgs.append(f'{"LONG" if r.get("side", "long") == "long" else "SHORT"} {r["sym"]} {r["tf_name"]} ({r["rule"]})\nSinyal {fmt_t(r["signal_t"])}{lv}')
         elif "ret" in r and (o is None or "ret" not in o) and (prev is not None):
             how = {"TP": "kena target", "SL": "kena stop loss", "waktu": "ditutup karena batas waktu"}[r["status"]]
             pr = f"{r['ret'] * 100:+.2f}".replace(".", ",")
-            msgs.append(f'SELESAI {r["sym"]} {r["tf_name"]} ({r["rule"]}): {how}, hasil {pr}% setelah biaya')
+            msgs.append(f'SELESAI {r.get("side", "long").upper()} {r["sym"]} {r["tf_name"]} ({r["rule"]}): {how}, hasil {pr}% setelah biaya')
     for m in msgs[:20]:
         body = urllib.parse.urlencode({"chat_id": chat, "text": "Radar Kripto · " + m}).encode()
         try:
@@ -414,7 +549,7 @@ def main():
             if d is not None and len(d["c"]) > 260:
                 trades += journal_for(d, sym, iv, start_ms)
     trades.sort(key=lambda r: r["signal_t"], reverse=True)
-    out = dict(version=1, generated=now, start=a.start, fee=FEE, hi=HI, trades=trades, summary=summarize(trades))
+    out = dict(version=2, generated=now, start=a.start, fee=FEE, fee_short=FEE_SHORT, hi=HI, lo=LO, trades=trades, summary=summarize(trades))
     prev = None
     if a.prev_url:
         try:
@@ -426,7 +561,7 @@ def main():
     with open(os.path.join(a.data, "journal.json"), "w") as f:
         json.dump(out, f, separators=(",", ":"))
     with open(os.path.join(a.data, "journal.csv"), "w", newline="") as f:
-        cols = ["id", "rule", "sym", "tf", "signal_t", "score", "entry", "tp", "sl", "until_t", "status", "exit_t", "exit", "ret", "ret_now"]
+        cols = ["id", "rule", "side", "sym", "tf", "signal_t", "score", "entry", "tp", "sl", "until_t", "status", "exit_t", "exit", "ret", "ret_now"]
         w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
         w.writeheader()
         w.writerows(trades)
