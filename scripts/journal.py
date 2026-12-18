@@ -37,6 +37,7 @@ START = "2026-12-16"                       # awal paper trading
 FEE = 0.00075                              # long: spot dengan BNB, per sisi
 FEE_SHORT = 0.0005                         # short: futures USDT-M taker, per sisi; funding belum dihitung
 LO = 35
+FIB = dict(win=180, entry=0.62, zone=0.79, buf=0.1)   # jendela swing = 180 candle, sama dengan tampilan awal grafik
 SYMBOLS = ["BTCUSDT", "ETHUSDT"]
 TFS = {"5m": (3e5, 72, "5 menit"), "15m": (9e5, 48, "15 menit"), "1h": (36e5, 48, "1 jam"),
        "4h": (144e5, 42, "4 jam"), "1d": (864e5, 30, "1 hari")}   # ms per candle, batas waktu (candle), nama
@@ -341,6 +342,58 @@ def follow_short(d, e, px, tp, sl, last, gap_ok):
     return "terbuka", None, None
 
 
+def fib_trades(d, a, hold, side):
+    """Fibonacci retracement pada 180 candle terakhir (termasuk candle ini), sama dengan Fitur 3 di grafik.
+    Long: low lebih dulu dari high (tren naik), candle menyentuh level 0,62 dan tutup tidak di bawah 0,79.
+    Short: high lebih dulu (tren turun), candle menyentuh 0,62 dan tutup tidak di atas 0,79.
+    Masuk di open berikutnya, stop loss 0,1 ATR di luar titik 1 (swing), target di titik 0. Satu transaksi per swing."""
+    import numpy as np
+    h, l, o, c = d["h"], d["l"], d["o"], d["c"]
+    n, W = len(c), FIB["win"]
+    if n <= W + 1:
+        return []
+    hi = np.full(n, -1)
+    lo = np.full(n, -1)
+    hi[W - 1:] = np.lib.stride_tricks.sliding_window_view(h, W).argmax(1) + np.arange(n - W + 1)
+    lo[W - 1:] = np.lib.stride_tricks.sliding_window_view(l, W).argmin(1) + np.arange(n - W + 1)
+    out, busy, used = [], -1, None
+    for i in range(W - 1, n - 1):
+        if i <= busy or a[i] != a[i]:
+            continue
+        H, L, ih, il = h[hi[i]], l[lo[i]], hi[i], lo[i]
+        R = H - L
+        if R <= 0 or (ih, il) == used:
+            continue
+        if side == "long":
+            if not (il < ih < i):
+                continue
+            e62, e79 = H - FIB["entry"] * R, H - FIB["zone"] * R
+            if not (l[i] <= e62 and c[i] >= e79):
+                continue
+            px = round(float(o[i + 1]), 2)
+            sl, tp = L - FIB["buf"] * a[i], H
+            if not (sl < px < tp):
+                continue
+            st, j, xp = follow(d, i + 1, px, tp, sl, i + hold, True)
+        else:
+            if not (ih < il < i):
+                continue
+            e62, e79 = L + FIB["entry"] * R, L + FIB["zone"] * R
+            if not (h[i] >= e62 and c[i] <= e79):
+                continue
+            px = round(float(o[i + 1]), 2)
+            sl, tp = H + FIB["buf"] * a[i], L
+            if not (tp < px < sl):
+                continue
+            st, j, xp = follow_short(d, i + 1, px, tp, sl, i + hold, True)
+        used = (ih, il)
+        out.append((i, float(H), float(L), px, tp, sl, st, j, xp))
+        if j is None:
+            break
+        busy = j
+    return out
+
+
 def ret_of(side, px, xp):
     return xp / px - 1 - 2 * FEE if side == "long" else (px - xp) / px - 2 * FEE_SHORT
 
@@ -465,6 +518,20 @@ def journal_for(d, sym, iv, start_ms):
             rec["last"] = round(float(c[-1]), 2)
             rec["ret_now"] = round(float(ret_of("short", px, c[-1])), 6)
         out.append(rec)
+    # Fibonacci (long dan short)
+    for side in ("long", "short"):
+        for i, H, L, px, tp, sl, st, j, xp in fib_trades(d, a, hold, side):
+            if t[i] + ms < start_ms:
+                continue
+            rec = dict(id=f"fib-{side[0]}-{sym}-{iv}-{int(t[i])}", rule="Fibonacci", side=side, sym=sym[:3], tf=iv,
+                       tf_name=name, signal_t=int(t[i] + ms), swing=[round(L, 2), round(H, 2)], entry=px,
+                       tp=round(tp, 2), sl=round(sl, 2), until_t=int(t[i] + ms + hold * ms), status=st)
+            if j is not None:
+                rec.update(exit_t=int(t[j] + ms), exit=round(float(xp), 2), ret=round(float(ret_of(side, px, xp)), 6))
+            else:
+                rec["last"] = round(float(c[-1]), 2)
+                rec["ret_now"] = round(float(ret_of(side, px, c[-1])), 6)
+            out.append(rec)
     # Extreme Order Block (beli)
     for i, top, bot, px, tp, sl, st, j, xp in ob_trades(d, a, hold):
         if t[i] + ms < start_ms:
@@ -488,7 +555,7 @@ def summarize(trades):
         groups.setdefault(k, []).append(r)
     rows = []
     order = list(TFS)
-    rules = ["Skor dashboard", "Order Block ekstrem", "CCI 5 menit (riset)"]
+    rules = ["Skor dashboard", "Order Block ekstrem", "Fibonacci", "CCI 5 menit (riset)"]
     key = lambda k: (rules.index(k.split("|")[0]) if k.split("|")[0] in rules else 9, k.split("|")[3] != "long",
                      k.split("|")[1], order.index(k.split("|")[2]))
     for k, rs in sorted(groups.items(), key=lambda kv: key(kv[0])):
