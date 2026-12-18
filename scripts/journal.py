@@ -37,7 +37,7 @@ START = "2026-12-16"                       # awal paper trading
 FEE = 0.00075                              # long: spot dengan BNB, per sisi
 FEE_SHORT = 0.0005                         # short: futures USDT-M taker, per sisi; funding belum dihitung
 LO = 35
-FIB = dict(win=180, entry=0.62, zone=0.79, buf=0.1)   # jendela swing = 180 candle, sama dengan tampilan awal grafik
+FIB = dict(len=5, k=3, entry=0.62, zone=0.79, buf=0.1)  # pivot 5 candle, swing minimal 3 ATR (sama dengan FIBP di index.html)
 SYMBOLS = ["BTCUSDT", "ETHUSDT"]
 TFS = {"5m": (3e5, 72, "5 menit"), "15m": (9e5, 48, "15 menit"), "1h": (36e5, 48, "1 jam"),
        "4h": (144e5, 42, "4 jam"), "1d": (864e5, 30, "1 hari")}   # ms per candle, batas waktu (candle), nama
@@ -342,33 +342,114 @@ def follow_short(d, e, px, tp, sl, last, gap_ok):
     return "terbuka", None, None
 
 
-def fib_trades(d, a, hold, side):
-    """Fibonacci retracement pada 180 candle terakhir (termasuk candle ini), sama dengan Fitur 3 di grafik.
-    Long: low lebih dulu dari high (tren naik), candle menyentuh level 0,62 dan tutup tidak di bawah 0,79.
-    Short: high lebih dulu (tren turun), candle menyentuh 0,62 dan tutup tidak di atas 0,79.
-    Masuk di open berikutnya, stop loss 0,1 ATR di luar titik 1 (swing), target di titik 0. Satu transaksi per swing."""
+def ema(x, p):
+    """EMA dengan awal rata-rata sederhana, sama dengan ema() di index.html."""
     import numpy as np
+    o = np.full(len(x), np.nan)
+    if len(x) < p:
+        return o
+    o[p - 1] = x[:p].mean()
+    k = 2 / (p + 1)
+    for i in range(p, len(x)):
+        o[i] = x[i] * k + o[i - 1] * (1 - k)
+    return o
+
+
+def fib_legs(d, a):
+    """Swing Fibonacci di setiap candle, salinan fibOf() di index.html (dihitung bertahap).
+    Mengembalikan generator (i, up, A_p, A_v, e, ev): kaki swing yang berlaku saat candle i tutup, atau None."""
+    import numpy as np
+    h, l, c = d["h"], d["l"], d["c"]
+    n, L, K = len(c), FIB["len"], FIB["k"]
+    w = 2 * L + 1
+    ph = np.zeros(n, bool)
+    pl = np.zeros(n, bool)
+    if n >= w:
+        wh = np.lib.stride_tricks.sliding_window_view(h, w)
+        wl = np.lib.stride_tricks.sliding_window_view(l, w)
+        ctr = slice(L, n - L)
+        ph[ctr] = (h[ctr] > wh[:, :L].max(1)) & (h[ctr] >= wh[:, L + 1:].max(1))
+        pl[ctr] = (l[ctr] < wl[:, :L].min(1)) & (l[ctr] <= wl[:, L + 1:].min(1))
+    e50 = ema(c, 50)
+    Z = []                                   # [jenis, indeks, nilai]
+
+    def add(t, p, v):
+        if not Z:
+            Z.append([t, p, v]); return True
+        z = Z[-1]
+        if z[0] == t:
+            if (v > z[2]) if t == "H" else (v < z[2]):
+                z[1], z[2] = p, v; return True
+            return False
+        if abs(v - z[2]) >= K * a[p]:        # NaN -> False, sama dengan JS
+            Z.append([t, p, v]); return True
+        return False
+
+    ext = None                               # [e, ev, ekstrem berlawanan sejak B]
+    for i in range(n):
+        p = i - L
+        changed = False
+        if p >= L:
+            if ph[p]:
+                changed |= add("H", p, h[p])
+            if pl[p]:
+                changed |= add("L", p, l[p])
+        if len(Z) < 2:
+            yield i, None
+            continue
+        A, B = Z[-2], Z[-1]
+        up = B[0] == "H"
+        if changed or ext is None:
+            seg_h, seg_l = h[B[1] + 1:i + 1], l[B[1] + 1:i + 1]
+            if up:
+                e, ev = B[1], B[2]
+                if len(seg_h) and seg_h.max() > ev:
+                    e, ev = B[1] + 1 + int(seg_h.argmax()), float(seg_h.max())
+                opp = seg_l.min() if len(seg_l) else np.inf
+            else:
+                e, ev = B[1], B[2]
+                if len(seg_l) and seg_l.min() < ev:
+                    e, ev = B[1] + 1 + int(seg_l.argmin()), float(seg_l.min())
+                opp = seg_h.max() if len(seg_h) else -np.inf
+            ext = [e, ev, opp]
+        elif i > B[1]:
+            if up:
+                if h[i] > ext[1]:
+                    ext[0], ext[1] = i, h[i]
+                ext[2] = min(ext[2], l[i])
+            else:
+                if l[i] < ext[1]:
+                    ext[0], ext[1] = i, l[i]
+                ext[2] = max(ext[2], h[i])
+        e, ev, opp = ext
+        if (opp < A[2]) if up else (opp > A[2]):
+            yield i, None; continue
+        if not ((e50[e] > e50[A[1]]) if up else (e50[e] < e50[A[1]])):
+            yield i, None; continue
+        yield i, (up, A[1], A[2], e, ev)
+
+
+def fib_trades(d, a, hold, side):
+    """Fibonacci pada swing zigzag terakhir (sama dengan Fitur 3 di grafik).
+    Long: tren naik, candle menyentuh level 0,62 dan tutup tidak di bawah 0,79.
+    Short: tren turun, candle menyentuh 0,62 dan tutup tidak di atas 0,79.
+    Masuk di open berikutnya, stop loss 0,1 ATR di luar titik 1 (awal swing), target di titik 0 (ujung swing).
+    Satu transaksi per swing."""
     h, l, o, c = d["h"], d["l"], d["o"], d["c"]
-    n, W = len(c), FIB["win"]
-    if n <= W + 1:
-        return []
-    hi = np.full(n, -1)
-    lo = np.full(n, -1)
-    hi[W - 1:] = np.lib.stride_tricks.sliding_window_view(h, W).argmax(1) + np.arange(n - W + 1)
-    lo[W - 1:] = np.lib.stride_tricks.sliding_window_view(l, W).argmin(1) + np.arange(n - W + 1)
+    n = len(c)
     out, busy, used = [], -1, None
-    for i in range(W - 1, n - 1):
-        if i <= busy or a[i] != a[i]:
+    for i, leg in fib_legs(d, a):
+        if leg is None or i <= busy or i + 1 >= n or a[i] != a[i]:
             continue
-        H, L, ih, il = h[hi[i]], l[lo[i]], hi[i], lo[i]
+        up, ap, av, e, ev = leg
+        if up != (side == "long") or not e < i or (ap, e) == used:
+            continue
+        H, L = (ev, av) if up else (av, ev)
         R = H - L
-        if R <= 0 or (ih, il) == used:
+        if R <= 0:
             continue
-        if side == "long":
-            if not (il < ih < i):
-                continue
-            e62, e79 = H - FIB["entry"] * R, H - FIB["zone"] * R
-            if not (l[i] <= e62 and c[i] >= e79):
+        if up:
+            if not (l[i] <= H - FIB["entry"] * R and c[i] >= H - FIB["zone"] * R):
                 continue
             px = round(float(o[i + 1]), 2)
             sl, tp = L - FIB["buf"] * a[i], H
@@ -376,17 +457,14 @@ def fib_trades(d, a, hold, side):
                 continue
             st, j, xp = follow(d, i + 1, px, tp, sl, i + hold, True)
         else:
-            if not (ih < il < i):
-                continue
-            e62, e79 = L + FIB["entry"] * R, L + FIB["zone"] * R
-            if not (h[i] >= e62 and c[i] <= e79):
+            if not (h[i] >= L + FIB["entry"] * R and c[i] <= L + FIB["zone"] * R):
                 continue
             px = round(float(o[i + 1]), 2)
             sl, tp = H + FIB["buf"] * a[i], L
             if not (tp < px < sl):
                 continue
             st, j, xp = follow_short(d, i + 1, px, tp, sl, i + hold, True)
-        used = (ih, il)
+        used = (ap, e)
         out.append((i, float(H), float(L), px, tp, sl, st, j, xp))
         if j is None:
             break
