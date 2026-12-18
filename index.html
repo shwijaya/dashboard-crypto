@@ -13,7 +13,8 @@ window.RK_USERS=[{s:'f3ea7c74b8f7f3e0c5470d38aec4db3c',h:'67b933f569f46ccb84e56d
 window.rkSession=function(){try{const v=JSON.parse(sessionStorage.getItem('rk-auth')||localStorage.getItem('rk-auth')||'null');return v&&v.exp>Date.now()&&RK_USERS.some(u=>u.h.slice(0,24)===v.tag)?v:null}catch(e){return null}};
 if(!rkSession())document.documentElement.classList.add('locked');</script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f6f9,#0d1117);--card:light-dark(#ffffff,#161b22);--bg2:light-dark(#ffffff,#161b22);--bg3:light-dark(#eef1f5,#212833);--ink:light-dark(#0f172a,#e6edf3);--mute:light-dark(#5b6577,#8d98a8);--dusk:light-dark(#64748b,#7d8aa0);--acc:light-dark(#2f5bea,#6d8cff);--onacc:#ffffff;--rose:light-dark(#d1344b,#ff6b81);--mint:light-dark(#0e8a5a,#3ccf91);--sun:light-dark(#b26a00,#f2b84b);--line:light-dark(#e2e7ef,#2a3340);--obb:light-dark(#3b9ae8,#6cb8ff);--obs:light-dark(#f0707a,#ff8f96);--onrose:#ffffff;--shadow:light-dark(0 1px 2px rgba(15,23,42,.05),0 1px 2px rgba(0,0,0,.4))}
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f9,#0d1117);--card:light-dark(#ffffff,#161b22);--bg2:light-dark(#ffffff,#161b22);--bg3:light-dark(#eef1f5,#212833);--ink:light-dark(#0f172a,#e6edf3);--mute:light-dark(#5b6577,#8d98a8);--dusk:light-dark(#64748b,#7d8aa0);--acc:light-dark(#2f5bea,#6d8cff);--onacc:#ffffff;--rose:light-dark(#d1344b,#ff6b81);--mint:light-dark(#0e8a5a,#3ccf91);--sun:light-dark(#b26a00,#f2b84b);--line:light-dark(#e2e7ef,#2a3340);--obb:light-dark(#3b9ae8,#6cb8ff);--obs:light-dark(#f0707a,#ff8f96);
+--fib:light-dark(#7c4dcc,#b79cff);--onrose:#ffffff;--shadow:light-dark(0 1px 2px rgba(15,23,42,.05),0 1px 2px rgba(0,0,0,.4))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -218,9 +219,10 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
     <li><b>Fitur 1: Tren &amp; sinyal</b> menampilkan EMA 50, EMA 200, Bollinger Bands, dan segitiga sinyal beli atau jual dari skor dashboard.</li>
     <li><b>Fitur 2: Extreme Order Block</b> menampilkan zona order block versi Smart Money Concepts. Dashboard mencari swing high dan swing low (lebih ekstrem dari 5 candle di kiri dan kanannya), lalu menandai saat harga tutup menembus swing itu dengan gerakan minimal 1,5 kali ATR. Zona OB ekstrem adalah candle berlawanan terakhir di titik asal gerakan tersebut: di dasar gerakan untuk zona beli (biru muda), di puncak gerakan untuk zona jual (merah muda). Zona yang sudah dimasuki harga digambar putus-putus dengan keterangan "tersentuh". Arahkan kursor ke zona untuk melihat batas atas dan batas bawahnya. Zona dihapus kalau harga tutup menembus sisi jauhnya. Yang tampil hanya dua zona aktif terdekat untuk tiap arah.</li>
     <li><b>Zoom dan geser</b>: arahkan kursor ke grafik lalu gulir ke atas untuk memperbesar (candle merenggang) atau ke bawah untuk memperkecil (candle makin padat). Titik di bawah kursor tetap di tempatnya. Seret grafik ke kiri atau kanan untuk melihat candle lain, atau geser dua jari di trackpad. Klik dua kali di grafik atau tekan <b>Reset zoom</b> untuk kembali ke 180 candle terakhir. Grafik bisa menampilkan sampai 1.500 candle terakhir per timeframe.</li>
-    <li>Kedua fitur boleh dinyalakan bersamaan atau salah satu saja. Garis harga rekomendasi dan grafik skor di bawah selalu tampil.</li>
+    <li><b>Fitur 3: Fibonacci</b> menarik level retracement 0,5, 0,62, 0,7 dan 0,79 dari candle yang sedang terlihat di grafik. Dashboard mencari high tertinggi dan low terendah di layar. Kalau low terjadi lebih dulu, tren dianggap naik dan pengukuran dari low ke high, jadi level berada di bawah high (tempat koreksi bisa tertahan). Kalau high lebih dulu, tren dianggap turun dan pengukuran dari high ke low, jadi level berada di atas low (tempat pantulan bisa tertahan). Garis titik-titik menghubungkan kedua titik ukur, dan zona 0,62 sampai 0,79 diarsir. Karena memakai candle yang terlihat, level ikut berubah saat grafik di-zoom atau digeser.</li>
+    <li>Ketiga fitur boleh dinyalakan bersamaan atau salah satu saja. Garis harga rekomendasi dan grafik skor di bawah selalu tampil.</li>
   </ul>
-  <p>Fitur 2 hanya tampilan. Zona order block tidak memengaruhi skor, rekomendasi, maupun alert, karena belum diuji dengan data historis seperti indikator lain di dashboard ini.</p>
+  <p>Fitur 2 dan Fitur 3 hanya tampilan di grafik. Keduanya tidak memengaruhi skor, rekomendasi, maupun alert. Aturan sentuhan zona Order Block dicatat terpisah di jurnal paper trading beserta uji historisnya, sedangkan level Fibonacci belum diuji.</p>
   <h4 id="h-cci">Sinyal CCI 5 menit (hasil riset)</h4>
   <p>Kotak bergaris putus di bagian paling bawah kartu BTC dan ETH adalah sinyal Commodity Channel Index dari riset pengujian indikator TradingView. Sinyal beli muncul kalau CCI(50) grafik 5 menit naik melewati −251 saat pasar sedang bergejolak, yaitu ATR(14) minimal 1% dari harga. Setelah itu targetnya 2,4 kali ATR di atas harga masuk, stop loss 7,4 kali ATR di bawahnya, dan posisi ditutup paling lambat 68 candle (5 jam 40 menit) kemudian. Parameter ini dicari di data ETH 2017 sampai 2022. Di data 2025 sampai 2026 hasilnya 12 transaksi dengan 10 untung, tapi jumlah itu terlalu sedikit untuk dijadikan pegangan. Anggap sinyal ini bahan paper trading, bukan perintah beli.</p>
   <p>Saat sinyal aktif, kotaknya berbingkai hijau dan berisi jam mulai, harga masuk, target, stop loss, dan jam paling lambat posisi ditutup. Saat tidak aktif, kotak ini menampilkan nilai CCI sekarang, volatilitas dibanding syaratnya, dan sinyal terakhir beserta hasilnya. Parameter ini dituning untuk ETH, jadi untuk BTC hanya sebagai pembanding.</p>
@@ -414,7 +416,8 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
         <label class="ftog" id="ccolw">Warna candle <select id="ccol"><option value="def">Default (hijau dan merah)</option><option value="rw">Merah dan putih</option></select></label></div>
       <div class="cgrp"><span class="clab">Indikator</span>
         <label class="ftog"><input type="checkbox" id="f1"> Fitur 1: Tren &amp; sinyal <small>(EMA, Bollinger, sinyal beli/jual)</small></label>
-        <label class="ftog"><input type="checkbox" id="f2"> Fitur 2: Extreme Order Block</label></div>
+        <label class="ftog"><input type="checkbox" id="f2"> Fitur 2: Extreme Order Block</label>
+        <label class="ftog"><input type="checkbox" id="f3"> Fitur 3: Fibonacci <small>(0,5 · 0,62 · 0,7 · 0,79)</small></label></div>
       <div class="cgrp zhint"><span>Gulir di grafik untuk zoom, seret untuk menggeser</span><button type="button" id="zreset" class="nb">Reset zoom</button></div>
     </div>
     <div class="cwrap"><svg id="chart" aria-label="Grafik harga"></svg><div id="obtip" class="obtip" role="tooltip" hidden></div></div>
@@ -1102,7 +1105,15 @@ function extremeOB(K){
   const c=K[n-1].c,live=zones.filter(z=>!z.dead),dist=z=>z.d>0?c-z.top:z.bot-c;
   const pick=d=>live.filter(z=>z.d===d).sort((p,q)=>Math.abs(dist(p))-Math.abs(dist(q))).slice(0,OBP.show);
   return pick(1).concat(pick(-1))}
-const CH={ccol:LS.get('rkm-ccol','def'),style:LS.get('rkm-cstyle','line'),f1:LS.get('rkm-f1','1')==='1',f2:LS.get('rkm-f2','1')==='1'};
+const CH={ccol:LS.get('rkm-ccol','def'),style:LS.get('rkm-cstyle','line'),f1:LS.get('rkm-f1','1')==='1',f2:LS.get('rkm-f2','1')==='1',f3:LS.get('rkm-f3','0')==='1'};
+/* Fitur 3: Fibonacci retracement pada candle yang terlihat.
+   Titik ekstrem = high tertinggi dan low terendah di layar. Low lebih dulu = tren naik: diukur dari low ke high,
+   level ditarik turun dari high (harga = high - r*(high-low)). High lebih dulu = tren turun: dari high ke low,
+   level ditarik naik dari low (harga = low + r*(high-low)). */
+const FIB=[.5,.62,.7,.79];
+function fibOf(K){let hi=0,lo=0;K.forEach((k,j)=>{if(k.h>K[hi].h)hi=j;if(k.l<K[lo].l)lo=j});
+  const H=K[hi].h,L=K[lo].l,up=lo<hi,R=H-L;if(!(R>0)||hi===lo)return null;
+  return {up,H,L,i0:up?lo:hi,i1:up?hi:lo,lv:FIB.map(r=>({r,v:up?H-r*R:L+r*R}))}}
 function drawChart(){
   const svg=$('chart');if(!state.an)return;
   const tf=TFS[state.t],X=state.an[ASSETS[state.a].sym][tf.id];if(!lastRow(X))return;
@@ -1111,7 +1122,7 @@ function drawChart(){
   const st=Math.max(0,Math.ceil(V.left-.5)),en=Math.min(len-1,Math.floor(V.left+V.slots-.5)),K=X.k.slice(st,en+1);if(K.length<2)return;
   const w=svg.clientWidth||800,h=svg.clientHeight||360,pl=8,pr=84,pt=24,ph=h*.68,sy0=ph+24,sh=h-sy0-16;
   const LV=state.lv&&state.lv.lines||[];
-  const OB=CH.f2?extremeOB(X.k):[],obOff=st;
+  const OB=CH.f2?extremeOB(X.k):[],obOff=st,FB=CH.f3?fibOf(K):null;
   const vals=K.flatMap((k,j)=>CH.f1?[k.h,k.l,X.e50[st+j],X.e200[st+j]]:[k.h,k.l]).concat(LV.map(l=>l[0])).concat(OB.flatMap(z=>[z.top,z.bot])).filter(v=>!isNaN(v));
   const mn=Math.min(...vals),mx=Math.max(...vals);
   const cw=(w-pl-pr)/V.slots,xs=j=>pl+(st+j-V.left+.5)*cw,ys=v=>pt+(1-(v-mn)/(mx-mn||1))*(ph-pt),ss=v=>sy0+(1-v/100)*sh;
@@ -1124,6 +1135,14 @@ function drawChart(){
     let ly=z.d>0?y1-3:y0+10;while(used.some(u=>Math.abs(u-ly)<12))ly+=z.d>0?12:-12;used.push(ly);
     g+=`<rect class="obz" data-z="${OB.indexOf(z)}" x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${(x1-x0).toFixed(1)}" height="${Math.max(6,y1-y0).toFixed(1)}" style="fill:var(--${col});stroke:var(--${col})" fill-opacity="${op}" stroke-opacity="${z.hit?.35:.7}" stroke-width=".8"${z.hit?' stroke-dasharray="3 3"':''}/>`+
        `<text x="${(w-pr-4).toFixed(1)}" text-anchor="end" y="${ly.toFixed(1)}" font-size="10" font-weight="600" style="fill:var(--${col});paint-order:stroke;stroke:var(--card);stroke-width:3px">OB ekstrem ${z.d>0?'beli':'jual'}${z.hit?' · tersentuh':''}</text>`});
+  // Fitur 3: Fibonacci, garis dari titik awal pengukuran sampai tepi kanan; zona 0,62 sampai 0,79 diarsir; label rata kanan, tidak saling menimpa
+  if(FB){const xa=xs(FB.i0),xb=xs(FB.i1),x1=w-pr,ya=ys(FB.up?FB.L:FB.H),yb=ys(FB.up?FB.H:FB.L),z0=ys(FB.lv[1].v),z1=ys(FB.lv[3].v);
+    g+=`<rect x="${xa.toFixed(1)}" y="${Math.min(z0,z1).toFixed(1)}" width="${(x1-xa).toFixed(1)}" height="${Math.abs(z1-z0).toFixed(1)}" style="fill:var(--fib)" opacity=".07"/>`;
+    g+=`<line x1="${xa.toFixed(1)}" y1="${ya.toFixed(1)}" x2="${xb.toFixed(1)}" y2="${yb.toFixed(1)}" style="stroke:var(--fib)" stroke-width="1" stroke-dasharray="2 3" opacity=".8"/>`;
+    const L=[{r:0,v:FB.up?FB.H:FB.L,a:1},...FB.lv,{r:1,v:FB.up?FB.L:FB.H,a:1}].map(o=>({...o,y:ys(o.v)})).sort((p,q)=>p.y-q.y);let pv=-1e9;
+    L.forEach(o=>{o.ty=Math.max(o.y-3,pv+12,11);pv=o.ty;
+      g+=`<line x1="${xa.toFixed(1)}" x2="${x1}" y1="${o.y.toFixed(1)}" y2="${o.y.toFixed(1)}" style="stroke:var(--fib)" stroke-width="${o.a?.6:o.r===.62?1.2:.9}" opacity="${o.a?.45:1}"/><text x="${(x1-4).toFixed(1)}" text-anchor="end" y="${o.ty.toFixed(1)}" font-size="10" font-weight="${o.a?400:600}" style="fill:var(--fib);paint-order:stroke;stroke:var(--card);stroke-width:3px">Fib ${String(o.r).replace('.',',')} · ${fmtP(o.v)}</text>`});
+    g+=`<circle cx="${xa.toFixed(1)}" cy="${ya.toFixed(1)}" r="3" style="fill:var(--fib)"/><circle cx="${xb.toFixed(1)}" cy="${yb.toFixed(1)}" r="3" style="fill:var(--fib)"/>`}
   for(let t=0;t<=4;t++){const v=mn+(mx-mn)*t/4,y=ys(v);g+=`<line x1="${pl}" x2="${w-pr}" y1="${y}" y2="${y}" style="stroke:var(--line)"/><text x="${w-pr+6}" y="${y+4}" font-size="11" style="fill:var(--mute)">${fmtP(v)}</text>`}
   if(CH.f1){g+=`<path d="${path(K.map((_,j)=>X.e200[st+j]))}" style="stroke:var(--dusk)" stroke-width="1.6" fill="none"/>`;
   g+=`<path d="${path(K.map((_,j)=>X.e50[st+j]))}" style="stroke:var(--sun)" stroke-width="1.4" fill="none"/>`}
@@ -1146,6 +1165,7 @@ function drawChart(){
   const it=[CH.style==='candle'?(CH.ccol==='rw'?'<span><i class="box" style="background:#fff;outline:1px solid var(--ink)"></i>Candle naik</span>':'<span><i class="box" style="background:var(--mint)"></i>Candle naik</span>')+'<span><i class="box" style="background:var(--rose)"></i>Candle turun</span>':'<span><i style="background:var(--ink)"></i>Harga</span>'];
   if(CH.f1)it.push('<span><i style="background:var(--sun)"></i>EMA 50</span><span><i style="background:var(--dusk)"></i>EMA 200</span><span><i class="box" style="background:var(--dusk);opacity:.35"></i>Bollinger Bands</span><span><i style="background:var(--mint)"></i>▲ sinyal beli</span><span><i style="background:var(--rose)"></i>▼ sinyal jual</span>');
   if(CH.f2)it.push(`<span><i class="box" style="background:var(--obb);opacity:.5"></i>OB ekstrem beli</span><span><i class="box" style="background:var(--obs);opacity:.5"></i>OB ekstrem jual</span><span>${OB.length?'Kotak putus-putus: zona sudah tersentuh':'Belum ada zona OB aktif di grafik ini'}</span>`);
+  if(CH.f3)it.push(FB?`<span><i style="background:var(--fib)"></i>Fibonacci ${FB.up?'tren naik, diukur dari low ke high':'tren turun, diukur dari high ke low'}</span><span><i class="box" style="background:var(--fib);opacity:.25"></i>Zona 0,62 sampai 0,79</span>`:'<span>Fibonacci: rentang harga di layar terlalu sempit</span>');
   it.push('<span>Garis putus-putus: harga rekomendasi</span><span>Grafik bawah: skor 0 sampai 100</span>');
   $('legend').innerHTML=it.join('');
 }
@@ -1183,11 +1203,11 @@ $('chart').addEventListener('pointermove',e=>{if(!drag)return;const W=$('chart')
 const endDrag=()=>{drag=null};$('chart').addEventListener('pointerup',endDrag);$('chart').addEventListener('pointercancel',endDrag);
 $('chart').addEventListener('dblclick',()=>{VIEW.slots=186;VIEW.shift=0;drawChart()});
 $('zreset').addEventListener('click',()=>{VIEW.slots=186;VIEW.shift=0;drawChart()});
-function syncCH(){$('ccol').value=CH.ccol;$('ccolw').hidden=CH.style!=='candle';$('cstyle').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===CH.style));$('f1').checked=CH.f1;$('f2').checked=CH.f2}
+function syncCH(){$('ccol').value=CH.ccol;$('ccolw').hidden=CH.style!=='candle';$('cstyle').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===CH.style));$('f1').checked=CH.f1;$('f2').checked=CH.f2;$('f3').checked=CH.f3}
 syncCH();
 $('cstyle').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;CH.style=b.dataset.v;LS.set('rkm-cstyle',CH.style);syncCH();drawChart()});
 $('ccol').addEventListener('change',()=>{CH.ccol=$('ccol').value;LS.set('rkm-ccol',CH.ccol);drawChart()});
-['f1','f2'].forEach(id=>$(id).addEventListener('change',()=>{CH[id]=$(id).checked;LS.set('rkm-'+id,CH[id]?'1':'0');drawChart()}));
+['f1','f2','f3'].forEach(id=>$(id).addEventListener('change',()=>{CH[id]=$(id).checked;LS.set('rkm-'+id,CH[id]?'1':'0');drawChart()}));
 const chartRO=new ResizeObserver(drawChart);chartRO.observe($('chart'));
 
 // gulir ke rincian tanpa tertutup header yang menempel di atas
