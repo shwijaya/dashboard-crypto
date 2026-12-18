@@ -215,7 +215,7 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
   <h4 id="h-fitur">Pilihan tampilan dan indikator grafik</h4>
   <p>Baris di atas grafik punya dua pengaturan. Pilihannya diingat di browser ini.</p>
   <ul>
-    <li><b>Tampilan harga</b>: <b>Garis</b> menampilkan harga penutupan. <b>Candle</b> menampilkan harga buka, tertinggi, terendah, dan tutup tiap candle: hijau kalau tutup di atas harga buka, merah kalau di bawahnya. Pada tampilan candle ada pilihan <b>Warna candle</b>: default (hijau dan merah) atau merah dan putih, dengan candle naik berwarna putih.</li>
+    <li><b>Tampilan harga</b>: sakelar <b>Candle</b> mati menampilkan garis harga penutupan. Saat dinyalakan, grafik menampilkan harga buka, tertinggi, terendah, dan tutup tiap candle: hijau kalau tutup di atas harga buka, merah kalau di bawahnya. Pada tampilan candle ada pilihan <b>Warna candle</b>: default (hijau dan merah) atau merah dan putih, dengan candle naik berwarna putih.</li>
     <li><b>Fitur 1: Tren &amp; sinyal</b> menampilkan EMA 50, EMA 200, Bollinger Bands, dan segitiga sinyal beli atau jual dari skor dashboard.</li>
     <li><b>Fitur 2: Extreme Order Block</b> menampilkan zona order block versi Smart Money Concepts. Dashboard mencari swing high dan swing low (lebih ekstrem dari 5 candle di kiri dan kanannya), lalu menandai saat harga tutup menembus swing itu dengan gerakan minimal 1,5 kali ATR. Zona OB ekstrem adalah candle berlawanan terakhir di titik asal gerakan tersebut: di dasar gerakan untuk zona beli (biru muda), di puncak gerakan untuk zona jual (merah muda). Zona yang sudah dimasuki harga digambar putus-putus dengan keterangan "tersentuh". Arahkan kursor ke zona untuk melihat batas atas dan batas bawahnya. Zona dihapus kalau harga tutup menembus sisi jauhnya. Yang tampil hanya dua zona aktif terdekat untuk tiap arah.</li>
     <li><b>Zoom dan geser</b>: arahkan kursor ke grafik lalu gulir ke atas untuk memperbesar (candle merenggang) atau ke bawah untuk memperkecil (candle makin padat). Titik di bawah kursor tetap di tempatnya. Seret grafik ke kiri atau kanan untuk melihat candle lain, atau geser dua jari di trackpad. Klik dua kali di grafik atau tekan <b>Reset zoom</b> untuk kembali ke 180 candle terakhir. Grafik bisa menampilkan sampai 1.500 candle terakhir per timeframe.</li>
@@ -413,7 +413,7 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
   </div>
   <div class="chartbox">
     <div class="ctools">
-      <div class="cgrp"><span class="clab">Tampilan harga</span><div class="seg sm" id="cstyle" role="group" aria-label="Tampilan harga"><button type="button" data-v="line" aria-pressed="true">Garis</button><button type="button" data-v="candle" aria-pressed="false">Candle</button></div>
+      <div class="cgrp"><span class="clab">Tampilan harga</span><button id="cstyle" class="sw" type="button" role="switch" aria-checked="false" aria-label="Tampilkan sebagai candle"><span class="tr" aria-hidden="true"></span><span>Candle</span></button>
         <label class="ftog" id="ccolw">Warna candle <select id="ccol"><option value="def">Default (hijau dan merah)</option><option value="rw">Merah dan putih</option></select></label></div>
       <div class="cgrp zhint"><span>Gulir di grafik untuk zoom, seret untuk menggeser</span><button type="button" id="zreset" class="nb">Reset zoom</button></div>
       <div class="cgrp ind"><span class="clab">Indikator</span>
@@ -1208,9 +1208,9 @@ $('chart').addEventListener('pointermove',e=>{if(!drag)return;const W=$('chart')
 const endDrag=()=>{drag=null};$('chart').addEventListener('pointerup',endDrag);$('chart').addEventListener('pointercancel',endDrag);
 $('chart').addEventListener('dblclick',()=>{VIEW.slots=186;VIEW.shift=0;drawChart()});
 $('zreset').addEventListener('click',()=>{VIEW.slots=186;VIEW.shift=0;drawChart()});
-function syncCH(){$('ccol').value=CH.ccol;$('ccolw').hidden=CH.style!=='candle';$('cstyle').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===CH.style));$('f1').checked=CH.f1;$('f2').checked=CH.f2;$('f3').checked=CH.f3}
+function syncCH(){$('ccol').value=CH.ccol;$('ccolw').hidden=CH.style!=='candle';$('cstyle').setAttribute('aria-checked',CH.style==='candle');$('f1').checked=CH.f1;$('f2').checked=CH.f2;$('f3').checked=CH.f3}
 syncCH();
-$('cstyle').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;CH.style=b.dataset.v;LS.set('rkm-cstyle',CH.style);syncCH();drawChart()});
+$('cstyle').addEventListener('click',()=>{CH.style=CH.style==='candle'?'line':'candle';LS.set('rkm-cstyle',CH.style);syncCH();drawChart()});
 $('ccol').addEventListener('change',()=>{CH.ccol=$('ccol').value;LS.set('rkm-ccol',CH.ccol);drawChart()});
 ['f1','f2','f3'].forEach(id=>$(id).addEventListener('change',()=>{CH[id]=$(id).checked;LS.set('rkm-'+id,CH[id]?'1':'0');drawChart()}));
 const chartRO=new ResizeObserver(drawChart);chartRO.observe($('chart'));
