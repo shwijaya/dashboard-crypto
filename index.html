@@ -199,7 +199,7 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
     <li><span class="n">3</span>Harga yang sama tampil sebagai <b>garis putus-putus tipis</b> dengan label di kiri. Hijau untuk beli dan target, merah untuk jual dan stop loss. Semua harga ditulis dengan dua angka di belakang koma.</li>
     <li><span class="n">4</span><b>Segitiga hijau</b> menandai saat sinyal beli pertama kali muncul, <b>segitiga merah</b> saat sinyal jual pertama kali muncul. Garis oranye adalah EMA 50, garis abu-abu EMA 200, dan pita abu-abu muda Bollinger Bands. Semua ini bagian dari Fitur 1.</li>
     <li><span class="n">5</span><b>Grafik skor</b> menunjukkan perubahan skor dari waktu ke waktu. Area hijau adalah wilayah beli, area merah wilayah jual. Grafik ini selalu tampil.</li>
-    <li><span class="n">6</span><b>Pengaturan grafik</b>: pilih tampilan garis atau candle, warna candle, dan indikator yang ditampilkan. Penjelasannya ada di bagian <a href="#h-fitur">Pilihan tampilan dan indikator grafik</a>. Gulir di grafik untuk zoom, seret untuk menggeser, dan tekan Reset zoom untuk kembali.</li>
+    <li><span class="n">6</span><b>Pengaturan grafik</b>: pilih tampilan garis atau candle, warna candle, dan indikator yang ditampilkan. Penjelasannya ada di bagian <a href="#h-fitur">Pilihan tampilan dan indikator grafik</a>. Gulir di grafik untuk zoom waktu, gulir di angka harga sisi kanan untuk zoom harga, seret untuk menggeser, dan tekan Reset zoom untuk kembali.</li>
     <li><span class="n">7</span>Arahkan kursor ke <b>zona order block</b> (biru muda untuk beli, merah muda untuk jual) untuk melihat batas atas, batas bawah, tengah zona, jarak dari harga sekarang, dan waktu zona terbentuk. Di layar sentuh, ketuk zonanya.</li>
   </ul>
 
@@ -219,7 +219,7 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
     <li><b>Tampilan harga</b>: sakelar <b>Candle</b> mati menampilkan garis harga penutupan. Saat dinyalakan, grafik menampilkan harga buka, tertinggi, terendah, dan tutup tiap candle: hijau kalau tutup di atas harga buka, merah kalau di bawahnya. Pada tampilan candle ada pilihan <b>Warna candle</b>: default (hijau dan merah) atau merah dan putih, dengan candle naik berwarna putih.</li>
     <li><b>Fitur 1: Tren &amp; sinyal</b> menampilkan EMA 50, EMA 200, Bollinger Bands, dan segitiga sinyal beli atau jual dari skor dashboard.</li>
     <li><b>Fitur 2: Extreme Order Block</b> menampilkan zona order block versi Smart Money Concepts. Dashboard mencari swing high dan swing low (lebih ekstrem dari 5 candle di kiri dan kanannya), lalu menandai saat harga tutup menembus swing itu dengan gerakan minimal 1,5 kali ATR. Zona OB ekstrem adalah candle berlawanan terakhir di titik asal gerakan tersebut: di dasar gerakan untuk zona beli (biru muda), di puncak gerakan untuk zona jual (merah muda). Zona yang sudah dimasuki harga digambar putus-putus dengan keterangan "tersentuh". Arahkan kursor ke zona untuk melihat batas atas dan batas bawahnya. Zona dihapus kalau harga tutup menembus sisi jauhnya. Yang tampil hanya dua zona aktif terdekat untuk tiap arah.</li>
-    <li><b>Zoom dan geser</b>: arahkan kursor ke grafik lalu gulir ke atas untuk memperbesar (candle merenggang) atau ke bawah untuk memperkecil (candle makin padat). Titik di bawah kursor tetap di tempatnya. Seret grafik ke kiri atau kanan untuk melihat candle lain, atau geser dua jari di trackpad. Klik dua kali di grafik atau tekan <b>Reset zoom</b> untuk kembali ke 180 candle terakhir. Grafik bisa menampilkan sampai 1.500 candle terakhir per timeframe.</li>
+    <li><b>Zoom dan geser</b>: arahkan kursor ke grafik lalu gulir ke atas untuk memperbesar (candle merenggang) atau ke bawah untuk memperkecil (candle makin padat). Titik di bawah kursor tetap di tempatnya. Arahkan kursor ke <b>angka harga di sisi kanan</b> lalu gulir ke atas untuk merenggangkan grafik secara vertikal, atau ke bawah untuk memadatkannya; jarak antar-candle tidak berubah. Setelah skala harga diatur seperti ini, grafik juga bisa diseret naik turun. Seret grafik ke kiri atau kanan untuk melihat candle lain, atau geser dua jari di trackpad. Klik dua kali di grafik atau tekan <b>Reset zoom</b> untuk kembali ke 180 candle terakhir dengan skala harga otomatis. Grafik bisa menampilkan sampai 1.500 candle terakhir per timeframe.</li>
     <li><b>Fitur 3: Fibonacci</b> menarik level retracement 0,5, 0,62, 0,7 dan 0,79 mengikuti langkah standar. Pertama, dashboard mencari swing high dan swing low, yaitu titik yang lebih ekstrem dari 5 candle di kiri dan kanannya. Swing kecil saat harga sideways diabaikan: sebuah swing baru dihitung bila jaraknya minimal 3 ATR dari swing sebelumnya. Swing terakhir yang diukur: kalau naik, ditarik dari swing low ke swing high (0 di atas, 1 di bawah); kalau turun, dari swing high ke swing low. Ujung swing ikut bergeser bila harga membuat high atau low baru. Fibonacci hanya digambar bila trennya jelas, yaitu EMA 50 searah dengan swing dan harga belum menembus titik awal swing. Kalau tidak, legenda menyebut alasannya. Titik 0 dan 1 tidak diberi garis mendatar, cukup ditandai titik di ujung garis ukur: titik merah untuk Fib 1 (awal swing) dan titik ungu untuk Fib 0 (ujung swing). Tiap level punya warna sendiri (lihat keterangan di bawah grafik): 0,5 ungu, 0,62 oranye, 0,7 hijau toska, 0,79 merah muda. Tidak ada teks label di grafik; arahkan kursor ke garis untuk melihat harga level, jaraknya dari harga sekarang, dan swing yang diukur. Swing dihitung sampai candle paling kanan di layar, jadi menggeser grafik ke masa lalu menampilkan Fibonacci pada saat itu.</li>
     <li>Ketiga fitur boleh dinyalakan bersamaan atau salah satu saja. Garis harga rekomendasi dan grafik skor di bawah selalu tampil.</li>
   </ul>
@@ -417,7 +417,7 @@ fieldset small{font-size:13px;color:var(--mute);line-height:1.5}
     <div class="ctools">
       <div class="cgrp"><span class="clab">Tampilan harga</span><button id="cstyle" class="sw" type="button" role="switch" aria-checked="false" aria-label="Tampilkan sebagai candle"><span class="tr" aria-hidden="true"></span><span>Candle</span></button>
         <label class="ftog" id="ccolw">Warna candle <select id="ccol"><option value="def">Default (hijau dan merah)</option><option value="rw">Merah dan putih</option></select></label></div>
-      <div class="cgrp zhint"><span>Gulir di grafik untuk zoom, seret untuk menggeser</span><button type="button" id="zreset" class="nb">Reset zoom</button></div>
+      <div class="cgrp zhint"><span>Gulir di grafik atau di angka harga untuk zoom, seret untuk menggeser</span><button type="button" id="zreset" class="nb">Reset zoom</button></div>
       <div class="cgrp ind"><span class="clab">Indikator</span>
         <label class="ftog"><input type="checkbox" id="f1"> Fitur 1: Tren &amp; sinyal <small>(EMA, Bollinger, sinyal beli/jual)</small></label>
         <label class="ftog"><input type="checkbox" id="f2"> Fitur 2: Extreme Order Block</label>
@@ -1151,7 +1151,8 @@ function drawChart(){
   const LV=state.lv&&state.lv.lines||[];
   const OB=CH.f2?extremeOB(X.k):[],obOff=st,FB0=CH.f3?fibOf(X.k,X.e50,en):null,FB=FB0&&FB0.lv?FB0:null;
   const vals=K.flatMap((k,j)=>CH.f1?[k.h,k.l,X.e50[st+j],X.e200[st+j]]:[k.h,k.l]).concat(LV.map(l=>l[0])).concat(OB.flatMap(z=>[z.top,z.bot])).concat(FB?[FB.H,FB.L]:[]).filter(v=>!isNaN(v));
-  const mn=Math.min(...vals),mx=Math.max(...vals);
+  // skala harga: otomatis mengikuti isi layar, atau rentang tetap VIEW.y kalau sudah diregangkan lewat sumbu harga
+  const amn=Math.min(...vals),amx=Math.max(...vals);VIEW.auto=[amn,amx];const [mn,mx]=VIEW.y||VIEW.auto;
   const cw=(w-pl-pr)/V.slots,xs=j=>pl+(st+j-V.left+.5)*cw,ys=v=>pt+(1-(v-mn)/(mx-mn||1))*(ph-pt),ss=v=>sy0+(1-v/100)*sh;
   const path=arr=>arr.map((v,j)=>isNaN(v)?'':(j&&!isNaN(arr[j-1])?'L':'M')+xs(j).toFixed(1)+' '+ys(v).toFixed(1)).join('');
   const bbu=[],bbl=[];K.forEach((_,j)=>{const r=X.rows[st+j];if(r){bbu.push(xs(j).toFixed(1)+' '+ys(r.raw.up).toFixed(1));bbl.unshift(xs(j).toFixed(1)+' '+ys(r.raw.lo).toFixed(1))}});
@@ -1171,7 +1172,8 @@ function drawChart(){
       g+=`<line x1="${xa.toFixed(1)}" x2="${x1}" y1="${o.y.toFixed(1)}" y2="${o.y.toFixed(1)}" style="stroke:var(--${FIBC[o.r]})" stroke-width="1.2" stroke-dasharray="3 3"/>`+
         `<line class="fibz" data-f="${FL.length}" x1="${xa.toFixed(1)}" x2="${x1}" y1="${o.y.toFixed(1)}" y2="${o.y.toFixed(1)}" stroke="transparent" stroke-width="10"/>`;FL.push(o)});
     g+=`${xa0>=pl?`<circle cx="${xa0.toFixed(1)}" cy="${ya0.toFixed(1)}" r="3.5" style="fill:var(--rose)"><title>Fib 1 · ${fmtP(FB.up?FB.L:FB.H)}</title></circle>`:''}<circle cx="${xb.toFixed(1)}" cy="${yb.toFixed(1)}" r="3.5" style="fill:var(--fib)"><title>Fib 0 · ${fmtP(FB.up?FB.H:FB.L)}</title></circle>`}
-  for(let t=0;t<=4;t++){const v=mn+(mx-mn)*t/4,y=ys(v);g+=`<line x1="${pl}" x2="${w-pr}" y1="${y}" y2="${y}" style="stroke:var(--line)"/><text x="${w-pr+6}" y="${y+4}" font-size="11" style="fill:var(--mute)">${fmtP(v)}</text>`}
+  let ax='';   // angka sumbu harga, di luar area yang dipotong
+  for(let t=0;t<=4;t++){const v=mn+(mx-mn)*t/4,y=ys(v);g+=`<line x1="${pl}" x2="${w-pr}" y1="${y}" y2="${y}" style="stroke:var(--line)"/>`;if(v>=0)ax+=`<text x="${w-pr+6}" y="${y+4}" font-size="11" style="fill:var(--mute)">${fmtP(v)}</text>`}
   if(CH.f1){g+=`<path d="${path(K.map((_,j)=>X.e200[st+j]))}" style="stroke:var(--dusk)" stroke-width="1.6" fill="none"/>`;
   g+=`<path d="${path(K.map((_,j)=>X.e50[st+j]))}" style="stroke:var(--sun)" stroke-width="1.4" fill="none"/>`}
   if(CH.style==='candle'){const bw=Math.max(1,Math.min(24,cw*.62));const rw=CH.ccol==='rw';
@@ -1182,9 +1184,11 @@ function drawChart(){
   else g+=`<path d="${path(K.map(k=>k.c))}" style="stroke:var(--ink)" stroke-width="1.8" fill="none"/>`;
   if(CH.f1)(X.events||[]).filter(e=>e.i-X.off>=st&&e.i-X.off<=en).forEach(e=>{const j=e.i-X.off-st,x=xs(j);if(e.s==='BUY'){const y=ys(K[j].l)+12;g+=`<path d="M${x} ${y-8}l6 10h-12z" style="fill:var(--mint)"/>`}else{const y=ys(K[j].h)-12;g+=`<path d="M${x} ${y+8}l6 -10h-12z" style="fill:var(--rose)"/>`}});
   // garis harga rekomendasi: tipis, label tidak saling menimpa dan tidak terpotong di tepi atas
-  const LS=LV.map(([v,lb,col])=>({v,lb,col,y:ys(v)})).sort((p,q)=>p.y-q.y);let prev=-1e9;
+  const LS=LV.map(([v,lb,col])=>({v,lb,col,y:ys(v)})).filter(o=>o.y>=0&&o.y<=ph+8).sort((p,q)=>p.y-q.y);let prev=-1e9;
   LS.forEach(o=>{o.ty=Math.max(o.y-4,prev+13,13);prev=o.ty});
   LS.forEach(o=>{g+=`<line x1="${pl}" x2="${w-pr}" y1="${o.y}" y2="${o.y}" style="stroke:var(--${o.col})" stroke-width=".8" stroke-dasharray="4 4" opacity=".85"/><text x="${pl+4}" y="${o.ty}" font-size="11" font-weight="500" style="fill:var(--${o.col});paint-order:stroke;stroke:var(--card);stroke-width:3px">${o.lb} ${fmtP(o.v)}</text>`});
+  // isi area harga dipotong di tepinya supaya tidak menimpa sumbu harga dan panel skor saat diregangkan
+  g=`<clipPath id="pclip"><rect x="0" y="0" width="${w-pr}" height="${ph+8}"/></clipPath><g clip-path="url(#pclip)">${g}</g>${ax}`;
   g+=`<rect x="${pl}" y="${ss(100)}" width="${w-pl-pr}" height="${ss(cfg.hi)-ss(100)}" style="fill:var(--mint)" opacity=".12"/><rect x="${pl}" y="${ss(cfg.lo)}" width="${w-pl-pr}" height="${ss(0)-ss(cfg.lo)}" style="fill:var(--rose)" opacity=".12"/>`;
   g+=`<path d="${K.map((_,j)=>{const r=X.rows[st+j];return r?(j?'L':'M')+xs(j).toFixed(1)+' '+ss(r.score).toFixed(1):''}).join('').replace(/^L/,'M')}" style="stroke:var(--rose)" stroke-width="1.4" fill="none"/>`;
   g+=`<text x="${w-pr+6}" y="${ss(cfg.hi)+4}" font-size="11" style="fill:var(--mint)">${cfg.hi}</text><text x="${w-pr+6}" y="${ss(cfg.lo)+4}" font-size="11" style="fill:var(--rose)">${cfg.lo}</text>`;
@@ -1214,8 +1218,8 @@ function showTip(e,tip){tip.hidden=false;const box=$('chart').parentElement.getB
 $('chart').addEventListener('mousemove',obTip);$('chart').addEventListener('mouseleave',()=>{$('obtip').hidden=true});
 $('chart').addEventListener('click',obTip);
 /* ---------- zoom dan geser grafik (roda mouse / trackpad, seret, klik dua kali untuk reset) ---------- */
-const VIEW={slots:186,shift:0,minS:20,key:''};   // shift = jarak tepi kanan dari candle terakhir, dalam candle
-function viewFor(len){const k=state.a+'|'+state.t;if(VIEW.key!==k){VIEW.key=k;VIEW.shift=0}
+const VIEW={slots:185.5,shift:0,minS:20,key:'',y:null,auto:null};   // shift = jarak tepi kanan dari candle terakhir, dalam candle; y = rentang harga [bawah, atas], null = otomatis
+function viewFor(len){const k=state.a+'|'+state.t;if(VIEW.key!==k){VIEW.key=k;VIEW.shift=0;VIEW.y=null}
   VIEW.slots=Math.min(Math.max(VIEW.slots,VIEW.minS),len*1.3);const sl=VIEW.slots;
   let right=len-.5+sl*.03-VIEW.shift;right=Math.min(right,len-.5+sl*.5);right=Math.max(right,VIEW.minS-.5);
   let left=right-sl;if(left<-.5)left=-.5;
@@ -1223,20 +1227,29 @@ function viewFor(len){const k=state.a+'|'+state.t;if(VIEW.key!==k){VIEW.key=k;VI
 function chartLen(){const X=state.an&&state.an[ASSETS[state.a].sym][TFS[state.t].id];return X&&X.k?X.k.length:0}
 function curView(){const len=chartLen();return len?Object.assign(viewFor(len),{len}):null}
 function setView(left,slots,len){VIEW.slots=Math.min(Math.max(slots,VIEW.minS),len*1.3);VIEW.shift=len-.5+VIEW.slots*.03-(left+VIEW.slots);const v=viewFor(len);VIEW.shift=len-.5+VIEW.slots*.03-(v.left+VIEW.slots);drawChart()}
-let zoomRAF=0;
+const resetView=()=>{VIEW.slots=185.5;VIEW.shift=0;VIEW.y=null;drawChart()};
+// kursor di kolom angka harga (sisi kanan, setinggi area harga)
+function onAxis(e){const r=$('chart').getBoundingClientRect();return e.clientX-r.left>r.width-84&&e.clientY-r.top<=r.height*.68+8}
+// rentang harga manual: lebar 2% sampai 1.000% dari rentang otomatis, dan tidak boleh lepas seluruhnya dari harga di layar
+function setY(mid,span){const [a,b]=VIEW.auto,R=(b-a)||1;span=Math.min(Math.max(span,R*.02),R*10);
+  mid=Math.min(Math.max(mid,a-span*.4),b+span*.4);VIEW.y=[mid-span/2,mid+span/2]}
 $('chart').addEventListener('wheel',e=>{const v=curView();if(!v)return;e.preventDefault();
   const r=$('chart').getBoundingClientRect(),W=r.width-8-84,mx=Math.min(Math.max(e.clientX-r.left-8,0),W),cw=W/v.slots;
   let dy=e.deltaY,dx=e.deltaX;if(e.deltaMode===1){dy*=16;dx*=16}
   if(Math.abs(dx)>Math.abs(dy)){setView(v.left+dx/cw,v.slots,v.len);return}   // geser kiri-kanan di trackpad
+  if(onAxis(e)){const [a,b]=VIEW.y||VIEW.auto;setY((a+b)/2,(b-a)*Math.exp(dy*.0015));drawChart();return}   // di sumbu harga: regangkan atau padatkan skala harga
   const ns=Math.min(Math.max(v.slots*Math.exp(dy*.0015),VIEW.minS),v.len*1.3),ci=v.left+mx/cw;   // gulir ke atas = zoom in
   setView(ci-mx/(W/ns),ns,v.len)},{passive:false});
 let drag=null;
-$('chart').addEventListener('pointerdown',e=>{const v=curView();if(!v||e.button!==0)return;e.preventDefault();drag={x:e.clientX,v,moved:false};$('chart').setPointerCapture(e.pointerId)});
-$('chart').addEventListener('pointermove',e=>{if(!drag)return;const W=$('chart').getBoundingClientRect().width-8-84,dx=e.clientX-drag.x;if(Math.abs(dx)>3)drag.moved=true;
-  if(drag.moved){$('obtip').hidden=true;setView(drag.v.left-dx/(W/drag.v.slots),drag.v.slots,drag.v.len)}});
+$('chart').addEventListener('pointerdown',e=>{const v=curView();if(!v||e.button!==0)return;e.preventDefault();drag={x:e.clientX,y:e.clientY,yr:VIEW.y&&[...VIEW.y],v,moved:false};$('chart').setPointerCapture(e.pointerId)});
+$('chart').addEventListener('pointermove',e=>{if(!drag)return;const W=$('chart').getBoundingClientRect().width-8-84,dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)>3||(drag.yr&&Math.abs(dy)>3))drag.moved=true;
+  if(drag.moved){$('obtip').hidden=true;
+    if(drag.yr){const [a,b]=drag.yr,H=$('chart').getBoundingClientRect().height*.68-24;setY((a+b)/2+dy*(b-a)/H,b-a)}   // skala manual: bisa digeser naik turun juga
+    setView(drag.v.left-dx/(W/drag.v.slots),drag.v.slots,drag.v.len)}});
 const endDrag=()=>{drag=null};$('chart').addEventListener('pointerup',endDrag);$('chart').addEventListener('pointercancel',endDrag);
-$('chart').addEventListener('dblclick',()=>{VIEW.slots=186;VIEW.shift=0;drawChart()});
-$('zreset').addEventListener('click',()=>{VIEW.slots=186;VIEW.shift=0;drawChart()});
+$('chart').addEventListener('dblclick',resetView);
+$('chart').addEventListener('mousemove',e=>{$('chart').style.cursor=!drag&&onAxis(e)?'ns-resize':''});
+$('zreset').addEventListener('click',resetView);
 function syncCH(){$('ccol').value=CH.ccol;$('ccolw').hidden=CH.style!=='candle';$('cstyle').setAttribute('aria-checked',CH.style==='candle');$('f1').checked=CH.f1;$('f2').checked=CH.f2;$('f3').checked=CH.f3}
 syncCH();
 $('cstyle').addEventListener('click',()=>{CH.style=CH.style==='candle'?'line':'candle';LS.set('rkm-cstyle',CH.style);syncCH();drawChart()});
