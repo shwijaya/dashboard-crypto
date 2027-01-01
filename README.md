@@ -71,3 +71,6 @@ Notifikasi Telegram bersifat opsional. Tambahkan secret `TELEGRAM_BOT_TOKEN` dan
 Settings → Secrets and variables → Actions. Tanpa secret itu, jurnal tetap dibuat dan notifikasi dilewati.
 
 Catatan: repo dan situs bersifat publik, jadi file jurnal juga bisa dibaca siapa pun yang tahu alamatnya.
+
+Sejak 1 Januari 2027 jurnal juga mencatat Squeeze Momentum, Stoch RSI, dan kombinasinya (Fitur 4, 5, 6 di grafik), long dan short.
+Ketiganya keluar posisi berdasarkan sinyal, bukan target harga, dan dihitung sejak awal jurnal.

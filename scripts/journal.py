@@ -10,6 +10,9 @@ lalu mencatat setiap sinyal BELI sejak tanggal mulai jurnal beserta hasilnya:
 - CCI 5 menit hasil riset: CCI(50) naik melewati -250,53 saat ATR(14) minimal 0,998% harga.
   Masuk di harga tutup candle sinyal, target 2,4363 ATR, stop loss 7,4089 ATR, paling lambat 68 candle.
 
+- Squeeze Momentum (Fitur 4), Stoch RSI (Fitur 5) dan kombinasi keduanya (Fitur 6), long dan short. Masuk dan keluar
+  di harga buka candle sesudah sinyal; lihat signal_rules(). Ditambahkan 1 Januari 2027, dihitung sejak tanggal mulai jurnal.
+
 Satu posisi pada satu waktu per aturan, aset dan timeframe. Return dihitung setelah biaya 0,075% per sisi.
 Jurnal dihitung ulang dari awal setiap kali dijalankan, jadi tidak butuh penyimpanan state.
 
@@ -512,6 +515,87 @@ def follow(d, e, px, tp, sl, last, gap_ok):
     return "terbuka", None, None
 
 
+def squeeze_mom(d, n=20, k=1.5):
+    """Squeeze Momentum LazyBear, sama dengan squeezeOf() di index.html. Mengembalikan (squeeze aktif, momentum)."""
+    h, l, c = d["h"], d["l"], d["c"]
+    N = len(c)
+    win = lambda x: np.lib.stride_tricks.sliding_window_view(x, n)
+    pc = np.r_[c[0], c[:-1]]
+    tr = np.maximum(h - l, np.maximum(np.abs(h - pc), np.abs(l - pc)))
+    on, y, v = np.zeros(N, bool), np.full(N, np.nan), np.full(N, np.nan)
+    m = win(c).mean(1)
+    on[n - 1:] = k * win(c).std(1) < k * win(tr).mean(1)
+    y[n - 1:] = c[n - 1:] - ((win(h).max(1) + win(l).min(1)) / 2 + m) / 2
+    x = np.arange(n) - (n - 1) / 2
+    v[n - 1:] = win(y) @ (1 / n + x * ((n - 1) / 2) / (x * x).sum())
+    return on, v
+
+
+def stoch_rsi(c, p=14):
+    """Stoch RSI (14, 14, 3, 3), sama dengan stochOf() di index.html. Mengembalikan (K, D)."""
+    n = len(c)
+    r, S = np.full(n, 50.0), np.full(n, np.nan)
+    u = w = 0.0
+    for i in range(1, n):
+        q = c[i] - c[i - 1]
+        u += (max(q, 0.0) - u) / p
+        w += (max(-q, 0.0) - w) / p
+        r[i] = 100 * u / (u + w) if u + w > 0 else 50.0
+    for i in range(2 * p, n):
+        lo, hi = r[i - p + 1:i + 1].min(), r[i - p + 1:i + 1].max()
+        S[i] = 100 * (r[i] - lo) / (hi - lo) if hi > lo else 50.0
+    avg3 = lambda x: np.round((np.r_[np.nan, np.nan, x[:-2]] + np.r_[np.nan, x[:-1]] + x) / 3, 6)
+    K = avg3(S)
+    return K, avg3(K)
+
+
+def signal_rules(d):
+    """Fitur 4, 5, 6: (kunci, nama, masuk long, keluar long, masuk short, keluar short, stop loss dalam ATR)."""
+    c = d["c"]
+    on, v = squeeze_mom(d)
+    K, D = stoch_rsi(c)
+    e = ema(c, 100)
+    pv = lambda x: np.r_[np.nan, x[:-1]]
+    with np.errstate(invalid="ignore"):
+        up, dn = v > pv(v), v < pv(v)
+        rel = ~on & np.r_[False, on[:-1]]
+        buy = (pv(K) <= pv(D)) & (K > D) & (K < 20)
+        sell = (pv(K) >= pv(D)) & (K < D) & (K > 80)
+        return [("sqz", "Squeeze Momentum", rel & up & (v > 0) & (c > e) & (c > pv(c)), dn,
+                 rel & dn & (v < 0) & (c < e) & (c < pv(c)), up, 0),
+                ("stoch", "Stoch RSI", buy, sell, sell, buy, 0),
+                ("kombi", "Kombinasi 4 dan 5", buy & (v > 0) & (c > e), sell, sell & (v < 0) & (c < e), buy, 1.5)]
+
+
+def signal_trades(d, a, en, ex, side, slk):
+    """Satu posisi: masuk di open sesudah `en`, keluar di open sesudah `ex` atau kena stop loss slk x ATR (dicek lebih dulu).
+    Mengembalikan daftar (i_sinyal, entry, sl, status, waktu_keluar_i, harga_keluar)."""
+    o, h, l = d["o"], d["h"], d["l"]
+    n, s, out, free = len(o), 1 if side == "long" else -1, [], 0
+    for i in np.flatnonzero(en):
+        if i < free or not a[i] > 0:
+            continue
+        if i + 1 >= n:
+            out.append((i, None, None, "menunggu masuk", None, None))
+            break
+        px = round(float(o[i + 1]), 2)
+        sl = float(o[i + 1]) - s * slk * a[i] if slk else None
+        st, j, xp = "terbuka", None, None
+        for q in range(i + 1, n):
+            if slk and (l[q] <= sl if s > 0 else h[q] >= sl):
+                gap = q > i + 1 and (o[q] < sl if s > 0 else o[q] > sl)
+                st, j, xp, free = "SL", q, o[q] if gap else sl, q + 1
+                break
+            if ex[q]:
+                if q + 1 < n:
+                    st, j, xp, free = "sinyal", q, o[q + 1], q
+                break
+        out.append((i, px, sl, st, j, xp))
+        if j is None:
+            break
+    return out
+
+
 def journal_for(d, sym, iv, start_ms):
     ms, hold, name = TFS[iv]
     t, o, c = d["t"], d["o"], d["c"]
@@ -610,6 +694,24 @@ def journal_for(d, sym, iv, start_ms):
                 rec["last"] = round(float(c[-1]), 2)
                 rec["ret_now"] = round(float(ret_of(side, px, c[-1])), 6)
             out.append(rec)
+    # Fitur 4, 5, 6: Squeeze Momentum, Stoch RSI dan kombinasinya
+    for key, rule, el, xl, es, xs, slk in signal_rules(d):
+        for side, en, ex in (("long", el, xl), ("short", es, xs)):
+            for i, px, sl, st, j, xp in signal_trades(d, a, en, ex, side, slk):
+                if t[i] + ms < start_ms:
+                    continue
+                rec = dict(id=f"{key}-{side[0]}-{sym}-{iv}-{int(t[i])}", rule=rule, side=side, sym=sym[:3], tf=iv,
+                           tf_name=name, signal_t=int(t[i] + ms), status=st)
+                if px is not None:
+                    rec["entry"] = px
+                if sl is not None:
+                    rec["sl"] = round(float(sl), 2)
+                if j is not None:
+                    rec.update(exit_t=int(t[j] + ms), exit=round(float(xp), 2), ret=round(float(ret_of(side, px, xp)), 6))
+                elif px is not None:
+                    rec["last"] = round(float(c[-1]), 2)
+                    rec["ret_now"] = round(float(ret_of(side, px, c[-1])), 6)
+                out.append(rec)
     # Extreme Order Block (beli)
     for i, top, bot, px, tp, sl, st, j, xp in ob_trades(d, a, hold):
         if t[i] + ms < start_ms:
@@ -633,7 +735,8 @@ def summarize(trades):
         groups.setdefault(k, []).append(r)
     rows = []
     order = list(TFS)
-    rules = ["Skor dashboard", "Order Block ekstrem", "Fibonacci", "CCI 5 menit (riset)"]
+    rules = ["Skor dashboard", "Order Block ekstrem", "Fibonacci", "Squeeze Momentum", "Stoch RSI",
+             "Kombinasi 4 dan 5", "CCI 5 menit (riset)"]
     key = lambda k: (rules.index(k.split("|")[0]) if k.split("|")[0] in rules else 9, k.split("|")[3] != "long",
                      k.split("|")[1], order.index(k.split("|")[2]))
     for k, rs in sorted(groups.items(), key=lambda kv: key(kv[0])):
@@ -664,10 +767,10 @@ def notify(trades, prev, now):
         o = old.get(r["id"])
         fresh = prev is not None or now - r["signal_t"] < 2 * 3600e3
         if o is None and fresh and r["status"] in ("terbuka", "menunggu masuk"):
-            lv = f'\nMasuk {fmt_p(r["entry"])} · target {fmt_p(r["tp"])} · stop loss {fmt_p(r["sl"])}' if "entry" in r else "\nHarga masuk menunggu candle berikutnya."
+            lv = "\nMasuk " + " · ".join(f"{k}{fmt_p(r[x])}" for k, x in (("", "entry"), ("target ", "tp"), ("stop loss ", "sl")) if x in r) if "entry" in r else "\nHarga masuk menunggu candle berikutnya."
             msgs.append(f'{"LONG" if r.get("side", "long") == "long" else "SHORT"} {r["sym"]} {r["tf_name"]} ({r["rule"]})\nSinyal {fmt_t(r["signal_t"])}{lv}')
         elif "ret" in r and (o is None or "ret" not in o) and (prev is not None):
-            how = {"TP": "kena target", "SL": "kena stop loss", "waktu": "ditutup karena batas waktu"}[r["status"]]
+            how = {"TP": "kena target", "SL": "kena stop loss", "waktu": "ditutup karena batas waktu", "sinyal": "keluar karena sinyal"}[r["status"]]
             pr = f"{r['ret'] * 100:+.2f}".replace(".", ",")
             msgs.append(f'SELESAI {r.get("side", "long").upper()} {r["sym"]} {r["tf_name"]} ({r["rule"]}): {how}, hasil {pr}% setelah biaya')
     for m in msgs[:20]:
